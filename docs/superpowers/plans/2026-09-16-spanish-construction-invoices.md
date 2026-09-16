@@ -1943,6 +1943,8 @@ git commit -m "feat: check the 40% limit on the cost of materials" -m "Co-Author
 
 ### Task 6: Rule `SCI-REDUCED-RATE-02`, two years since the dwelling was finished
 
+> **Changed while executing (17 Sep 2026).** `twoYearsAfter` returns a time value instead of text. As text, two years after 9998 is `10000-…`, which sorts before `2026-…`, so a dwelling "finished" on 9999-12-31, a common placeholder for an unknown date, passed in silence (checked: the plan's code returned no finding). When the works started before the dwelling was finished, the message says "before" instead of "less than two years after". The comment cites how the Código Civil counts years (art. 5.1, `#art5`, checked in the BOE's consolidated text: "de fecha a fecha", and "el último del mes" when that day does not exist). Two assertions added inside existing tests, so the count stays at 51: the placeholder date, and a renovation at the general rate, since a rule that ignored the rate passed every test. Twelve mutations of the rule, each caught by a test. The code below is what was committed.
+
 **Files:**
 - Create: `src/rules/reduced-rate-dwelling-age.mjs`
 - Test: `test/rules/reduced-rate-dwelling-age.test.mjs`
@@ -1951,7 +1953,7 @@ git commit -m "feat: check the 40% limit on the cost of materials" -m "Co-Author
 - Consumes: `readFacts`, `requireFacts` (Task 4); `claimsRenovationReducedRate` (Task 4); `makeFinding`, `Rule` (Tasks 2 and 5); `SOURCES` (Task 2).
 - Produces: `reducedRateDwellingAge: Rule`, exported from `src/rules/reduced-rate-dwelling-age.mjs`
 
-- [ ] **Step 1: Write the failing test `test/rules/reduced-rate-dwelling-age.test.mjs`**
+- [x] **Step 1: Write the failing test `test/rules/reduced-rate-dwelling-age.test.mjs`**
 
 ```js
 // @ts-check
@@ -1959,7 +1961,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { readFacts } from "../../src/facts.mjs";
 import { reducedRateDwellingAge as rule } from "../../src/rules/reduced-rate-dwelling-age.mjs";
-import { DEFINITIONS, renovationWith } from "../../test-helpers/invoice.mjs";
+import { DEFINITIONS, general, line, renovationWith } from "../../test-helpers/invoice.mjs";
 
 /**
  * Runs the rule on a qualifying renovation with some facts changed or left out.
@@ -1994,6 +1996,13 @@ describe("reduced-rate-dwelling-age", () => {
         ],
       },
     ]);
+    // 9999-12-31 is a placeholder some systems use for an unknown date: it is still a date.
+    assert.deepEqual(
+      run({ "dwelling-finished": "9999-12-31" }).map((finding) => finding.message),
+      [
+        "The works started on 2026-06-01, before the dwelling was finished on 9999-12-31. The reduced rate for a renovation needs at least two years.",
+      ],
+    );
   });
 
   test("counts two years from 29 February until 28 February", () => {
@@ -2024,16 +2033,21 @@ describe("reduced-rate-dwelling-age", () => {
       run({ "construction-work": "construction", "dwelling-finished": "2026-01-01" }),
       [],
     );
+    const generalRate = {
+      ...renovationWith({ "dwelling-finished": "2026-01-01" }),
+      lines: [line("10000.00", general(), { "construction-cost": "labour" })],
+    };
+    assert.deepEqual(rule.run(generalRate, readFacts(generalRate, DEFINITIONS)), []);
   });
 });
 ```
 
-- [ ] **Step 2: Run the test and watch it fail**
+- [x] **Step 2: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/rules/reduced-rate-dwelling-age.mjs`.
 
-- [ ] **Step 3: Implement `src/rules/reduced-rate-dwelling-age.mjs`**
+- [x] **Step 3: Implement `src/rules/reduced-rate-dwelling-age.mjs`**
 
 ```js
 // @ts-check
@@ -2055,19 +2069,17 @@ const INFO = {
 };
 
 /**
- * The same day two years later, as YYYY-MM-DD. When that day does not exist, as for a
- * dwelling finished on 29 February, the last day of that month is used.
+ * The same date two years later, as a time value. Years count from date to date and, when the
+ * month they end in has no such day, as with 29 February, they end on its last day (Código Civil,
+ * art. 5.1: https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763#art5). Not text: two years after
+ * 9998 the year has five digits, and "10000-..." sorts before "2026-..." as text.
  * @param {string} date a valid YYYY-MM-DD date
- * @returns {string}
+ * @returns {number} milliseconds since 1970-01-01 UTC, at the start of that day
  */
 function twoYearsAfter(date) {
   const [year, month, day] = date.split("-").map(Number);
   const lastDayOfMonth = new Date(Date.UTC(year + 2, month, 0)).getUTCDate();
-  return [
-    String(year + 2),
-    String(month).padStart(2, "0"),
-    String(Math.min(day, lastDayOfMonth)).padStart(2, "0"),
-  ].join("-");
+  return Date.UTC(year + 2, month - 1, Math.min(day, lastDayOfMonth));
 }
 
 /**
@@ -2087,10 +2099,12 @@ function run(invoice, facts) {
     return [makeFinding(INFO, "unknown", dates.paths, message)];
   }
   const [finished, started] = dates.values;
-  if (started >= twoYearsAfter(finished)) {
+  const startedAt = Date.parse(started);
+  if (startedAt >= twoYearsAfter(finished)) {
     return [];
   }
-  const message = `The works started on ${started}, less than two years after the dwelling was finished on ${finished}. The reduced rate for a renovation needs at least two years.`;
+  const when = startedAt < Date.parse(finished) ? "before" : "less than two years after";
+  const message = `The works started on ${started}, ${when} the dwelling was finished on ${finished}. The reduced rate for a renovation needs at least two years.`;
   return [makeFinding(INFO, "warn", ["$.meta.dwelling-finished", "$.meta.works-started"], message)];
 }
 
@@ -2098,17 +2112,17 @@ function run(invoice, facts) {
 export const reducedRateDwellingAge = { ...INFO, needsFacts: true, run };
 ```
 
-- [ ] **Step 4: Run the tests and watch them pass**
+- [x] **Step 4: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 51`, `# fail 0`.
 
-- [ ] **Step 5: Run the fast gates**
+- [x] **Step 5: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/rules/reduced-rate-dwelling-age.mjs test/rules/reduced-rate-dwelling-age.test.mjs
