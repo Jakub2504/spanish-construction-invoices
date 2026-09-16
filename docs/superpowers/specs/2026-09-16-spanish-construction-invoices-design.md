@@ -23,7 +23,7 @@ is not written on the invoice. Under Ley 37/1992, art. 91.Uno.2.10º, the reduce
 rate needs all three of these:
 
 - a) the recipient is an individual, not acting as a business, who uses the
-  dwelling privately;
+  dwelling privately, or a community of owners (the second paragraph of a);
 - b) the construction or rehabilitation of the dwelling finished at least two
   years before the works started;
 - c) the contractor supplies no materials, or their **cost** does not exceed 40%
@@ -119,7 +119,7 @@ Invoice level (`meta`), describing the construction operation:
 | Key | Values | Used by |
 |---|---|---|
 | `construction-work` | `renovation`, `rehabilitation`, `construction`, `urbanization`, `other` | Reduced rate (renovation only) and reverse charge (construction, rehabilitation, urbanization) |
-| `customer-kind` | `private-individual`, `business` | Reduced rate (a) and reverse charge |
+| `customer-kind` | `private-individual`, `business`, `community-of-owners` | Reduced rate (a) and reverse charge |
 | `customer-role` | `developer`, `main-contractor`, `subcontractor`, `other` | Reverse charge |
 | `dwelling-use` | `private`, `other` | Reduced rate (a) |
 | `dwelling-finished` | date, `YYYY-MM-DD` | Reduced rate (b) |
@@ -245,7 +245,7 @@ what GOBL already rejects.
 |---|---|---|---|---|
 | `SCI-REDUCED-RATE-01` | `reduced-rate-material-share` | warn / unknown | Renovation with reduced-rate lines: the declared materials cost is above 40% of the operation's base (warn); a line of the operation has no `construction-cost`, a materials line has no `materials-cost`, or there are invoice-level discounts or charges (unknown) | Ley 37/1992, art. 91.Uno.2.10º |
 | `SCI-REDUCED-RATE-02` | `reduced-rate-dwelling-age` | warn / unknown | The works started less than two years after the dwelling was finished (warn); either date is missing (unknown) | Ley 37/1992, art. 91.Uno.2.10º |
-| `SCI-REDUCED-RATE-03` | `reduced-rate-customer` | warn / unknown | The customer acts as a business or the dwelling is not in private use (warn); either fact is missing (unknown) | Ley 37/1992, art. 91.Uno.2.10º |
+| `SCI-REDUCED-RATE-03` | `reduced-rate-customer` | warn / unknown | The customer acts as a business, or a customer who is not a community of owners does not use the dwelling privately (warn); `customer-kind` is missing, or `dwelling-use` is missing for a customer who is neither a business nor a community of owners (unknown). A community of owners needs no `dwelling-use` | Ley 37/1992, art. 91.Uno.2.10º |
 | `SCI-REDUCED-RATE-04` | `reduced-rate-facts-missing` | unknown | Reduced-rate lines on an invoice that declares construction facts but no `construction-work`, so the checker cannot tell whether the reduced-rate rules apply | Ley 37/1992, art. 91.Uno.2.10º |
 | `SCI-REVERSE-CHARGE-01` | `reverse-charge-scope` | warn | Reverse charge on work declared as `renovation` or `other`, or for a customer who is a private individual or whose role is `other` | Ley 37/1992, art. 84.Uno.2º.f |
 | `SCI-REVERSE-CHARGE-02` | `reverse-charge-facts-missing` | unknown | Reverse charge with no declared `construction-work` or `customer-role` | Ley 37/1992, art. 84.Uno.2º.f |

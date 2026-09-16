@@ -32,6 +32,7 @@
 - Commits are local, on `main`, never pushed. Every commit message ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
 - Test counts: `npm test` on Node 24 prints the summary as `ℹ tests N`; the Node 22 run inside `verify` prints `# tests N`. The expected counts in this plan apply to both.
 - Every legal source links to the article it cites, not to the top of the law: `https://www.boe.es/buscar/act.php?id=<BOE id>#a<article>`, for example `#a91` for "Ley 37/1992, art. 91.Uno.2.10º". Asked by Jakub on 16 Sep 2026, so that a reader lands on the article the finding applies. Each anchor was checked to open "Artículo N." in the BOE page. The code blocks of Tasks 2, 3 and 5 still show the old links: the change came after they were committed.
+- `customer-kind` also takes `community-of-owners`, added on 17 Sep 2026 in Task 7. The second paragraph of art. 91.Uno.2.10º a) gives the reduced rate for a renovation to a community of owners too, with no condition on the use of the dwelling, and the spec had missed it. The code blocks of Task 3 still show two values.
 
 ## File map
 
@@ -2133,6 +2134,8 @@ git commit -m "feat: check the two years between finishing the dwelling and star
 
 ### Task 7: Rules `SCI-REDUCED-RATE-03` (the customer) and `SCI-REDUCED-RATE-04` (the kind of work)
 
+> **Changed while executing (17 Sep 2026).** The spec had missed the second paragraph of art. 91.Uno.2.10º a): a community of owners also gets the reduced rate for a renovation, with no condition on the use of the dwelling (checked in the BOE's consolidated text, in force since 22 Dec 2024). With the plan's code, a community of owners was not a valid value and got an unknown. `customer-kind` gains `community-of-owners` in `conventions/facts.json`, the spec says so, and `test/definitions.test.mjs` checks the wording for two codes on `dwelling-use` instead of `customer-kind`. `reduced-rate-customer` now reads who the customer is first: a community of owners passes, a business gets a warning even when `dwelling-use` is missing (the plan's code returned an unknown), and `dwelling-use` is required only for an individual. Assertions added inside existing tests, so the count stays at 58: the community of owners, a missing `customer-kind`, a business without `dwelling-use`, and the two ways of not claiming the reduced rate (no test checked that the rule stays quiet without the claim). Sixteen mutations of the two rules, each caught by a test. The code below is what was committed.
+
 **Files:**
 - Create: `src/rules/reduced-rate-customer.mjs`, `src/rules/reduced-rate-facts-missing.mjs`
 - Test: `test/rules/reduced-rate-customer.test.mjs`, `test/rules/reduced-rate-facts-missing.test.mjs`
@@ -2141,7 +2144,7 @@ git commit -m "feat: check the two years between finishing the dwelling and star
 - Consumes: `readFacts`, `requireFacts` (Task 4); `claimsRenovationReducedRate`, `linesWhere`, `hasReducedVat` (Task 4); `makeFinding`, `Rule` (Tasks 2 and 5); `SOURCES` (Task 2); `renovationWith`, `renovationInvoice`, `line`, `general` (test helpers).
 - Produces: `reducedRateCustomer: Rule`, `reducedRateFactsMissing: Rule`
 
-- [ ] **Step 1: Write the failing test `test/rules/reduced-rate-customer.test.mjs`**
+- [x] **Step 1: Write the failing test `test/rules/reduced-rate-customer.test.mjs`**
 
 ```js
 // @ts-check
@@ -2149,7 +2152,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { readFacts } from "../../src/facts.mjs";
 import { reducedRateCustomer as rule } from "../../src/rules/reduced-rate-customer.mjs";
-import { DEFINITIONS, renovationWith } from "../../test-helpers/invoice.mjs";
+import { DEFINITIONS, general, line, renovationWith } from "../../test-helpers/invoice.mjs";
 
 /**
  * @param {Record<string, string>} changes
@@ -2161,8 +2164,16 @@ function run(changes, leaveOut = []) {
 }
 
 describe("reduced-rate-customer", () => {
-  test("says nothing for an individual who uses the dwelling privately", () => {
+  test("says nothing for a customer who qualifies, or when no renovation is claimed at the reduced rate", () => {
     assert.deepEqual(run({}), []);
+    assert.deepEqual(run({ "customer-kind": "community-of-owners" }, ["dwelling-use"]), []);
+    assert.deepEqual(run({ "customer-kind": "community-of-owners", "dwelling-use": "other" }), []);
+    assert.deepEqual(run({ "construction-work": "construction", "customer-kind": "business" }), []);
+    const generalRate = {
+      ...renovationWith({ "customer-kind": "business" }),
+      lines: [line("10000.00", general(), { "construction-cost": "labour" })],
+    };
+    assert.deepEqual(rule.run(generalRate, readFacts(generalRate, DEFINITIONS)), []);
   });
 
   test("warns when the customer is declared as a business", () => {
@@ -2173,7 +2184,7 @@ describe("reduced-rate-customer", () => {
         severity: "warn",
         paths: ["$.meta.customer-kind"],
         message:
-          "The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately. Here: the customer is declared as a business.",
+          "The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately, or a community of owners. Here: the customer is declared as a business.",
         sources: [
           {
             title: "Ley 37/1992, art. 91.Uno.2.10º",
@@ -2182,6 +2193,13 @@ describe("reduced-rate-customer", () => {
         ],
       },
     ]);
+    assert.deepEqual(
+      run({ "customer-kind": "business" }, ["dwelling-use"]).map(({ severity, paths }) => ({
+        severity,
+        paths,
+      })),
+      [{ severity: "warn", paths: ["$.meta.customer-kind"] }],
+    );
   });
 
   test("names every problem at once", () => {
@@ -2189,13 +2207,17 @@ describe("reduced-rate-customer", () => {
     assert.deepEqual(finding?.paths, ["$.meta.customer-kind", "$.meta.dwelling-use"]);
     assert.equal(
       finding?.message,
-      "The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately. Here: the customer is declared as a business; the dwelling is not declared as in private use.",
+      "The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately, or a community of owners. Here: the customer is declared as a business; the dwelling is not declared as in private use.",
     );
   });
 
   test("cannot judge when a fact is missing", () => {
     assert.deepEqual(
-      run({}, ["dwelling-use"]).map(({ severity, paths, message }) => ({ severity, paths, message })),
+      run({}, ["dwelling-use"]).map(({ severity, paths, message }) => ({
+        severity,
+        paths,
+        message,
+      })),
       [
         {
           severity: "unknown",
@@ -2204,11 +2226,15 @@ describe("reduced-rate-customer", () => {
         },
       ],
     );
+    assert.deepEqual(
+      run({ "dwelling-use": "other" }, ["customer-kind"]).map((finding) => finding.message),
+      ["The condition on the customer cannot be checked: customer-kind is not declared."],
+    );
   });
 });
 ```
 
-- [ ] **Step 2: Write the failing test `test/rules/reduced-rate-facts-missing.test.mjs`**
+- [x] **Step 2: Write the failing test `test/rules/reduced-rate-facts-missing.test.mjs`**
 
 ```js
 // @ts-check
@@ -2269,12 +2295,12 @@ describe("reduced-rate-facts-missing", () => {
 });
 ```
 
-- [ ] **Step 3: Run the tests and watch them fail**
+- [x] **Step 3: Run the tests and watch them fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for both rule files.
 
-- [ ] **Step 4: Implement `src/rules/reduced-rate-customer.mjs`**
+- [x] **Step 4: Implement `src/rules/reduced-rate-customer.mjs`**
 
 ```js
 // @ts-check
@@ -2296,8 +2322,18 @@ const INFO = {
 };
 
 /**
+ * @param {{ paths: string[], reasons: string[] }} missing
+ * @returns {Finding}
+ */
+function cannotCheck(missing) {
+  const message = `The condition on the customer cannot be checked: ${missing.reasons.join("; ")}.`;
+  return makeFinding(INFO, "unknown", missing.paths, message);
+}
+
+/**
  * Condition a) of art. 91.Uno.2.10º: the recipient must be an individual, not acting as a
- * business, who uses the dwelling privately.
+ * business, who uses the dwelling privately. Its second paragraph also admits a community of
+ * owners, with no condition on the use of the dwelling.
  * @param {InvoiceView} invoice
  * @param {Facts} facts
  * @returns {Finding[]}
@@ -2306,12 +2342,14 @@ function run(invoice, facts) {
   if (!claimsRenovationReducedRate(invoice, facts)) {
     return [];
   }
-  const customer = requireFacts(facts, ["customer-kind", "dwelling-use"]);
+  const customer = requireFacts(facts, ["customer-kind"]);
   if (!customer.ok) {
-    const message = `The condition on the customer cannot be checked: ${customer.reasons.join("; ")}.`;
-    return [makeFinding(INFO, "unknown", customer.paths, message)];
+    return [cannotCheck(customer)];
   }
-  const [kind, use] = customer.values;
+  const [kind] = customer.values;
+  if (kind === "community-of-owners") {
+    return [];
+  }
   /** @type {string[]} */
   const paths = [];
   /** @type {string[]} */
@@ -2320,22 +2358,23 @@ function run(invoice, facts) {
     paths.push("$.meta.customer-kind");
     problems.push("the customer is declared as a business");
   }
-  if (use === "other") {
+  if (facts.values.get("dwelling-use") === "other") {
     paths.push("$.meta.dwelling-use");
     problems.push("the dwelling is not declared as in private use");
   }
-  if (problems.length === 0) {
-    return [];
+  if (problems.length > 0) {
+    const message = `The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately, or a community of owners. Here: ${problems.join("; ")}.`;
+    return [makeFinding(INFO, "warn", paths, message)];
   }
-  const message = `The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately. Here: ${problems.join("; ")}.`;
-  return [makeFinding(INFO, "warn", paths, message)];
+  const use = requireFacts(facts, ["dwelling-use"]);
+  return use.ok ? [] : [cannotCheck(use)];
 }
 
 /** @type {import("../findings.mjs").Rule} */
 export const reducedRateCustomer = { ...INFO, needsFacts: true, run };
 ```
 
-- [ ] **Step 5: Implement `src/rules/reduced-rate-facts-missing.mjs`**
+- [x] **Step 5: Implement `src/rules/reduced-rate-facts-missing.mjs`**
 
 ```js
 // @ts-check
@@ -2379,26 +2418,28 @@ function run(invoice, facts) {
 export const reducedRateFactsMissing = { ...INFO, needsFacts: true, run };
 ```
 
-- [ ] **Step 6: Run the tests and watch them pass**
+- [x] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 58`, `# fail 0`.
 
-- [ ] **Step 7: Run the fast gates**
+- [x] **Step 7: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
-git add src/rules/reduced-rate-customer.mjs src/rules/reduced-rate-facts-missing.mjs test/rules/reduced-rate-customer.test.mjs test/rules/reduced-rate-facts-missing.test.mjs
+git add src/rules/reduced-rate-customer.mjs src/rules/reduced-rate-facts-missing.mjs test/rules/reduced-rate-customer.test.mjs test/rules/reduced-rate-facts-missing.test.mjs conventions/facts.json test/definitions.test.mjs docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md docs/superpowers/plans/2026-09-16-spanish-construction-invoices.md
 git commit -m "feat: check the customer and the kind of work behind a reduced rate" -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
 
 ---
 
 ### Task 8: Rules `SCI-REVERSE-CHARGE-01` (scope) and `SCI-REVERSE-CHARGE-02` (missing facts)
+
+> **Before starting (noted on 17 Sep 2026).** `customer-kind` now also takes `community-of-owners` (see Task 7). Reverse charge under art. 84.Uno.2º needs a customer who acts as a business, and `reverse-charge-scope` below only flags `private-individual`. Check against the law and DGT rulings whether a community of owners must be flagged too, then change the rule and its tests with TDD.
 
 **Files:**
 - Create: `src/rules/reverse-charge-scope.mjs`, `src/rules/reverse-charge-facts-missing.mjs`
@@ -4465,7 +4506,7 @@ Each note says only what is verified or what Jakub's post-mortem says. The secti
 
 A kitchen and bathroom renovation in a flat finished in 2004, for a private customer who lives in it. Labour is 6,000.00 and the materials are invoiced at 4,000.00. They cost the contractor 3,200.00, which is 32% of the base.
 
-**The law.** Ley 37/1992, art. 91.Uno.2.10º, lets the renovation of a dwelling go at 10% when three conditions hold together: the customer is an individual who does not act as a business and uses the dwelling privately; the dwelling was finished at least two years before the works started; and the materials the contractor supplies cost no more than 40% of the base.
+**The law.** Ley 37/1992, art. 91.Uno.2.10º, lets the renovation of a dwelling go at 10% when three conditions hold together: the customer is an individual who does not act as a business and uses the dwelling privately, or a community of owners; the dwelling was finished at least two years before the works started; and the materials the contractor supplies cost no more than 40% of the base.
 
 **What VeriFactu receives.** Two lines at 10%, operation class S1. Nothing about the three conditions: the invoice does not carry them, so the record does not either.
 
@@ -4680,7 +4721,7 @@ The facts go in `meta`, on the invoice and on each item. This is a convention of
 | Where | Key | Values |
 |---|---|---|
 | invoice | `construction-work` | `renovation`, `rehabilitation`, `construction`, `urbanization`, `other` |
-| invoice | `customer-kind` | `private-individual`, `business` |
+| invoice | `customer-kind` | `private-individual`, `business`, `community-of-owners` |
 | invoice | `customer-role` | `developer`, `main-contractor`, `subcontractor`, `other` |
 | invoice | `dwelling-use` | `private`, `other` |
 | invoice | `dwelling-finished` | a date, `YYYY-MM-DD` |

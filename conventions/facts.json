@@ -47,8 +47,8 @@
     "format": "code",
     "name": { "en": "Customer kind", "es": "Tipo de cliente" },
     "desc": {
-      "en": "Whether the customer is an individual not acting as a business, or a business.",
-      "es": "Si el cliente es una persona física que no actúa como empresario, o un empresario."
+      "en": "Whether the customer is an individual not acting as a business, a business, or a community of owners.",
+      "es": "Si el cliente es una persona física que no actúa como empresario, un empresario o una comunidad de propietarios."
     },
     "values": [
       {
@@ -61,6 +61,10 @@
       {
         "code": "business",
         "name": { "en": "Business or professional", "es": "Empresario o profesional" }
+      },
+      {
+        "code": "community-of-owners",
+        "name": { "en": "Community of owners", "es": "Comunidad de propietarios" }
       }
     ],
     "sources": [

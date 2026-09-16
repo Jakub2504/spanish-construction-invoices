@@ -87,7 +87,7 @@ describe("isAllowed", () => {
 
 describe("describeAllowed", () => {
   test("lists codes in plain English", () => {
-    assert.equal(describeAllowed(definition("customer-kind")), "private-individual or business");
+    assert.equal(describeAllowed(definition("dwelling-use")), "private or other");
     assert.equal(
       describeAllowed(definition("construction-work")),
       "renovation, rehabilitation, construction, urbanization or other",
