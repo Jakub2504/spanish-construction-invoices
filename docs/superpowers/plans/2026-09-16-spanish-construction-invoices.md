@@ -1703,6 +1703,8 @@ Follow "Quality checkpoints" for Tasks 1 to 4: `npm run verify`, the structure r
 
 ### Task 5: Rule `SCI-REDUCED-RATE-01`, the cost of the materials
 
+> **Changed while executing (16 Sep 2026).** Two assertions added inside existing tests, so the count stays at 46. The warning test also runs 4000.01 of 10000.00 and expects "40.01%": without it, a limit of 41% or 45% passed every test. The last test also runs a `debit-note`, which its name promised.
+
 **Files:**
 - Modify: `src/findings.mjs` (add the `Rule` type)
 - Create: `src/rules/reduced-rate-material-share.mjs`
@@ -1714,7 +1716,7 @@ Follow "Quality checkpoints" for Tasks 1 to 4: `npm run verify`, the structure r
   - `Rule` in `src/findings.mjs`: `{ code: string, id: string, sources: readonly Source[], needsFacts: boolean, run: (invoice: InvoiceView, facts: Facts) => Finding[] }`
   - `reducedRateMaterialShare: Rule`, exported from `src/rules/reduced-rate-material-share.mjs`
 
-- [ ] **Step 1: Add the `Rule` type to `src/findings.mjs`**
+- [x] **Step 1: Add the `Rule` type to `src/findings.mjs`**
 
 Insert right after the `RuleInfo` typedef:
 
@@ -1730,7 +1732,7 @@ Insert right after the `RuleInfo` typedef:
  */
 ```
 
-- [ ] **Step 2: Write the failing test `test/rules/reduced-rate-material-share.test.mjs`**
+- [x] **Step 2: Write the failing test `test/rules/reduced-rate-material-share.test.mjs`**
 
 ```js
 // @ts-check
@@ -1844,12 +1846,12 @@ describe("reduced-rate-material-share", () => {
 });
 ```
 
-- [ ] **Step 3: Run the test and watch it fail**
+- [x] **Step 3: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/rules/reduced-rate-material-share.mjs`.
 
-- [ ] **Step 4: Implement `src/rules/reduced-rate-material-share.mjs`**
+- [x] **Step 4: Implement `src/rules/reduced-rate-material-share.mjs`**
 
 ```js
 // @ts-check
@@ -1919,17 +1921,17 @@ function run(invoice, facts) {
 export const reducedRateMaterialShare = { ...INFO, needsFacts: true, run };
 ```
 
-- [ ] **Step 5: Run the tests and watch them pass**
+- [x] **Step 5: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 46`, `# fail 0`.
 
-- [ ] **Step 6: Run the fast gates**
+- [x] **Step 6: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/findings.mjs src/rules/reduced-rate-material-share.mjs test/rules/reduced-rate-material-share.test.mjs

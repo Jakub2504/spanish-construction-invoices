@@ -24,6 +24,16 @@
  */
 
 /**
+ * A check over one built invoice.
+ * @typedef {object} Rule
+ * @property {string} code
+ * @property {string} id
+ * @property {readonly Source[]} sources
+ * @property {boolean} needsFacts true when the rule only runs on invoices that declare construction facts
+ * @property {(invoice: import("./facts.mjs").InvoiceView, facts: import("./facts.mjs").Facts) => Finding[]} run
+ */
+
+/**
  * @param {RuleInfo} rule
  * @param {Severity} severity
  * @param {string[]} paths
