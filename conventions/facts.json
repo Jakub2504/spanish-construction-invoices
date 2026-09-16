@@ -1,0 +1,202 @@
+[
+  {
+    "key": "construction-work",
+    "level": "invoice",
+    "format": "code",
+    "name": { "en": "Construction work", "es": "Tipo de obra" },
+    "desc": {
+      "en": "The kind of work the invoice charges for. The law uses a different word for each kind.",
+      "es": "El tipo de obra que se factura. La ley usa una palabra distinta para cada tipo."
+    },
+    "values": [
+      {
+        "code": "renovation",
+        "name": {
+          "en": "Renovation or repair of a dwelling",
+          "es": "Renovación o reparación de una vivienda"
+        }
+      },
+      {
+        "code": "rehabilitation",
+        "name": { "en": "Rehabilitation of a building", "es": "Rehabilitación de una edificación" }
+      },
+      {
+        "code": "construction",
+        "name": { "en": "Construction of a building", "es": "Construcción de una edificación" }
+      },
+      {
+        "code": "urbanization",
+        "name": { "en": "Urbanisation of land", "es": "Urbanización de terrenos" }
+      },
+      { "code": "other", "name": { "en": "Any other work", "es": "Cualquier otra obra" } }
+    ],
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 91.Uno.2.10º", "es": "Ley 37/1992, art. 91.Uno.2.10º" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      },
+      {
+        "title": { "en": "Ley 37/1992, art. 84.Uno.2º.f", "es": "Ley 37/1992, art. 84.Uno.2º.f" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "customer-kind",
+    "level": "invoice",
+    "format": "code",
+    "name": { "en": "Customer kind", "es": "Tipo de cliente" },
+    "desc": {
+      "en": "Whether the customer is an individual not acting as a business, or a business.",
+      "es": "Si el cliente es una persona física que no actúa como empresario, o un empresario."
+    },
+    "values": [
+      {
+        "code": "private-individual",
+        "name": {
+          "en": "Individual not acting as a business",
+          "es": "Persona física que no actúa como empresario o profesional"
+        }
+      },
+      {
+        "code": "business",
+        "name": { "en": "Business or professional", "es": "Empresario o profesional" }
+      }
+    ],
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 91.Uno.2.10º", "es": "Ley 37/1992, art. 91.Uno.2.10º" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      },
+      {
+        "title": { "en": "Ley 37/1992, art. 84.Uno.2º.f", "es": "Ley 37/1992, art. 84.Uno.2º.f" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "customer-role",
+    "level": "invoice",
+    "format": "code",
+    "name": { "en": "Customer role", "es": "Papel del cliente" },
+    "desc": {
+      "en": "Where the customer sits in the chain of the construction job.",
+      "es": "Qué lugar ocupa el cliente en la cadena de la obra."
+    },
+    "values": [
+      { "code": "developer", "name": { "en": "Developer", "es": "Promotor" } },
+      {
+        "code": "main-contractor",
+        "name": { "en": "Main contractor", "es": "Contratista principal" }
+      },
+      { "code": "subcontractor", "name": { "en": "Subcontractor", "es": "Subcontratista" } },
+      { "code": "other", "name": { "en": "Anyone else", "es": "Cualquier otro" } }
+    ],
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 84.Uno.2º.f", "es": "Ley 37/1992, art. 84.Uno.2º.f" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "dwelling-use",
+    "level": "invoice",
+    "format": "code",
+    "name": { "en": "Dwelling use", "es": "Uso de la vivienda" },
+    "desc": {
+      "en": "Whether the customer uses the dwelling privately.",
+      "es": "Si el cliente usa la vivienda para su uso particular."
+    },
+    "values": [
+      { "code": "private", "name": { "en": "Private use", "es": "Uso particular" } },
+      { "code": "other", "name": { "en": "Any other use", "es": "Cualquier otro uso" } }
+    ],
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 91.Uno.2.10º", "es": "Ley 37/1992, art. 91.Uno.2.10º" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "dwelling-finished",
+    "level": "invoice",
+    "format": "date",
+    "name": { "en": "Dwelling finished", "es": "Fin de la construcción o rehabilitación" },
+    "desc": {
+      "en": "When the construction or rehabilitation of the dwelling finished.",
+      "es": "Cuándo concluyó la construcción o rehabilitación de la vivienda."
+    },
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 91.Uno.2.10º", "es": "Ley 37/1992, art. 91.Uno.2.10º" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "works-started",
+    "level": "invoice",
+    "format": "date",
+    "name": { "en": "Works started", "es": "Inicio de las obras" },
+    "desc": {
+      "en": "When the works charged on the invoice started.",
+      "es": "Cuándo empezaron las obras que se facturan."
+    },
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 91.Uno.2.10º", "es": "Ley 37/1992, art. 91.Uno.2.10º" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "construction-cost",
+    "level": "item",
+    "format": "code",
+    "name": { "en": "Construction cost", "es": "Partida de la obra" },
+    "desc": {
+      "en": "Whether the line charges for labour, materials or something else.",
+      "es": "Si la línea factura mano de obra, materiales u otra cosa."
+    },
+    "values": [
+      { "code": "labour", "name": { "en": "Labour", "es": "Mano de obra" } },
+      { "code": "materials", "name": { "en": "Materials", "es": "Materiales" } },
+      { "code": "other", "name": { "en": "Anything else", "es": "Cualquier otra cosa" } }
+    ],
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 91.Uno.2.10º", "es": "Ley 37/1992, art. 91.Uno.2.10º" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "materials-cost",
+    "level": "item",
+    "format": "decimal",
+    "name": { "en": "Materials cost", "es": "Coste de los materiales" },
+    "desc": {
+      "en": "What the materials on a materials line cost the contractor. It can be less than the price invoiced.",
+      "es": "Lo que le cuestan al contratista los materiales de la línea. Puede ser menos de lo que se factura."
+    },
+    "sources": [
+      {
+        "title": { "en": "Ley 37/1992, art. 91.Uno.2.10º", "es": "Ley 37/1992, art. 91.Uno.2.10º" },
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740"
+      }
+    ]
+  },
+  {
+    "key": "construction-operation",
+    "level": "item",
+    "format": "key",
+    "name": { "en": "Construction operation", "es": "Operación de obra" },
+    "desc": {
+      "en": "The operation the line belongs to. Lines belong to main unless they say otherwise, and lines in any other operation are left out of the checks.",
+      "es": "La operación a la que pertenece la línea. Las líneas son de main salvo que digan otra cosa, y las de cualquier otra operación quedan fuera de las comprobaciones."
+    },
+    "sources": []
+  }
+]

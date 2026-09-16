@@ -552,7 +552,7 @@ git commit -m "feat: add legal sources and the finding format" -m "Co-Authored-B
   - `isAllowed(definition: Definition, value: unknown): boolean`
   - `describeAllowed(definition: Definition): string`
 
-- [ ] **Step 1: Write the failing test `test/definitions.test.mjs`**
+- [x] **Step 1: Write the failing test `test/definitions.test.mjs`**
 
 ```js
 // @ts-check
@@ -658,12 +658,12 @@ describe("describeAllowed", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and watch it fail**
+- [x] **Step 2: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/definitions.mjs`.
 
-- [ ] **Step 3: Create `conventions/facts.json`**
+- [x] **Step 3: Create `conventions/facts.json`**
 
 ```json
 [
@@ -867,7 +867,7 @@ Expected: FAIL, `Cannot find module` for `src/definitions.mjs`.
 ]
 ```
 
-- [ ] **Step 4: Implement `src/definitions.mjs`**
+- [x] **Step 4: Implement `src/definitions.mjs`**
 
 ```js
 // @ts-check
@@ -968,17 +968,17 @@ export function describeAllowed(definition) {
 }
 ```
 
-- [ ] **Step 5: Run the tests and watch them pass**
+- [x] **Step 5: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 21`, `# fail 0`.
 
-- [ ] **Step 6: Run the fast gates**
+- [x] **Step 6: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors. `format` may rewrap `conventions/facts.json`; that is fine.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add conventions/facts.json src/definitions.mjs test/definitions.test.mjs
