@@ -1011,7 +1011,7 @@ git commit -m "feat: declare the construction facts and validate their values" -
   - `claimsRenovationReducedRate(invoice: InvoiceView, facts: Facts): boolean`
 - Produces, in `test-helpers/invoice.mjs`: `DEFINITIONS`, `reduced()`, `general()`, `reverseCharge()`, `line(total, taxes, meta?)`, `renovationFacts()`, `renovationInvoice(overrides?)`, `renovationWith(changes, leaveOut?)`, `subcontractFacts()`, `subcontractInvoice(overrides?)`
 
-- [ ] **Step 1: Create the test helper `test-helpers/invoice.mjs`**
+- [x] **Step 1: Create the test helper `test-helpers/invoice.mjs`**
 
 ```js
 // @ts-check
@@ -1114,7 +1114,7 @@ export function subcontractInvoice(overrides = {}) {
 }
 ```
 
-- [ ] **Step 2: Write the failing test `test/facts.test.mjs`**
+- [x] **Step 2: Write the failing test `test/facts.test.mjs`**
 
 ```js
 // @ts-check
@@ -1297,7 +1297,7 @@ describe("materialsShare", () => {
 });
 ```
 
-- [ ] **Step 3: Write the failing test `test/claims.test.mjs`**
+- [x] **Step 3: Write the failing test `test/claims.test.mjs`**
 
 ```js
 // @ts-check
@@ -1385,12 +1385,12 @@ describe("InvoiceView", () => {
 });
 ```
 
-- [ ] **Step 4: Run the tests and watch them fail**
+- [x] **Step 4: Run the tests and watch them fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/facts.mjs` and `src/claims.mjs`.
 
-- [ ] **Step 5: Implement `src/facts.mjs`**
+- [x] **Step 5: Implement `src/facts.mjs`**
 
 ```js
 // @ts-check
@@ -1595,7 +1595,7 @@ export function materialsShare(invoice, facts) {
 }
 ```
 
-- [ ] **Step 6: Implement `src/claims.mjs`**
+- [x] **Step 6: Implement `src/claims.mjs`**
 
 ```js
 // @ts-check
@@ -1675,17 +1675,17 @@ export function claimsRenovationReducedRate(invoice, facts) {
 }
 ```
 
-- [ ] **Step 7: Run the tests and watch them pass**
+- [x] **Step 7: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 40`, `# fail 0`.
 
-- [ ] **Step 8: Run the fast gates**
+- [x] **Step 8: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors. If `typecheck` rejects `asView`, a full GOBL invoice does not fit `InvoiceView`: fix the view, not the test.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src/facts.mjs src/claims.mjs test-helpers/invoice.mjs test/facts.test.mjs test/claims.test.mjs
