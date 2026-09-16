@@ -4762,7 +4762,7 @@ for (const { title, url } of Object.values(SOURCES)) {
 }
 '
 ```
-Expected: four `ok` lines. Then open each relative link (`cases/*/notes.md`, `conventions/facts.json`, the spec) and confirm the file exists. Compare the numbers in the README (205.00, 105.00, v0.505.0, v0.82, 46%) with `built.json`, `cases/manifest.json` and the notes.
+Expected: four `ok` lines. The loop does not see the Código Civil link in the comment of `src/rules/reduced-rate-dwelling-age.mjs` (added in Task 6), so check it by hand: `https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763#art5` must open "Artículo 5." (the Civil Code page uses `art` in its anchors, not `a`; checked on 17 Sep 2026). Then open each relative link (`cases/*/notes.md`, `conventions/facts.json`, the spec) and confirm the file exists. Compare the numbers in the README (205.00, 105.00, v0.505.0, v0.82, 46%) with `built.json`, `cases/manifest.json` and the notes.
 
 - [ ] **Step 8: Bring the spec up to date with what was built**
 
