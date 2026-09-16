@@ -375,7 +375,7 @@ git commit -m "feat: scaffold the project and add exact money helpers" -m "Co-Au
   - `makeFinding(rule: RuleInfo, severity: Severity, paths: string[], message: string): Finding`
   - `sortFindings(findings: Finding[]): Finding[]` (warnings first, then by code; returns a new array)
 
-- [ ] **Step 1: Write the failing test `test/findings.test.mjs`**
+- [x] **Step 1: Write the failing test `test/findings.test.mjs`**
 
 ```js
 // @ts-check
@@ -431,12 +431,12 @@ describe("SOURCES", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and watch it fail**
+- [x] **Step 2: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/findings.mjs`.
 
-- [ ] **Step 3: Implement `src/sources.mjs`**
+- [x] **Step 3: Implement `src/sources.mjs`**
 
 ```js
 // @ts-check
@@ -458,7 +458,7 @@ export const SOURCES = Object.freeze({
 });
 ```
 
-- [ ] **Step 4: Implement `src/findings.mjs`**
+- [x] **Step 4: Implement `src/findings.mjs`**
 
 ```js
 // @ts-check
@@ -519,17 +519,17 @@ export function sortFindings(findings) {
 }
 ```
 
-- [ ] **Step 5: Run the tests and watch them pass**
+- [x] **Step 5: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 11`, `# fail 0`.
 
-- [ ] **Step 6: Run the fast gates**
+- [x] **Step 6: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors from any of them.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/sources.mjs src/findings.mjs test/findings.test.mjs
