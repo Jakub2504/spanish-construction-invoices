@@ -30,6 +30,7 @@
 - Code, comments, messages and README are in English; the README in plain B2 English, passed through the `humanizer` skill.
 - On this machine, create and edit files with the file tools, not Bash heredocs: heredocs have dropped backslashes, and the regexes in this plan contain them.
 - Commits are local, on `main`, never pushed. Every commit message ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
+- Test counts: `npm test` on Node 24 prints the summary as `ℹ tests N`; the Node 22 run inside `verify` prints `# tests N`. The expected counts in this plan apply to both.
 
 ## File map
 
@@ -76,6 +77,8 @@ If a checkpoint shows a design problem, stop and fix it, updating the spec if ne
 
 ### Task 1: Project scaffold, quality gates and exact money
 
+> **Changed while executing (16 Sep 2026).** `formatPercent` rounds up instead of half up: with half up, 4000.01 of 10000.00 exceeds 40% but printed "40.00%", so the Task 5 warning would have contradicted itself. `biome.json` uses `"preset": "recommended"`: Biome 2.5.14 deprecates `"recommended": true`, and its own `biome migrate` rewrites it to `"preset": "none"`, which turns the rules off (checked with a `debugger;` probe). The code below is what was committed.
+
 **Files:**
 - Create: `package.json`, `.gitattributes`, `.gitignore`, `biome.json`, `jsconfig.json`
 - Create: `src/money.mjs`
@@ -87,10 +90,10 @@ If a checkpoint shows a design problem, stop and fix it, updating the spec if ne
   - `parseDecimal(text: unknown): Decimal | null`
   - `sumDecimals(values: Decimal[]): Decimal`
   - `exceedsPercent(part: Decimal, whole: Decimal, percent: bigint): boolean` (`whole` must be positive)
-  - `formatPercent(part: Decimal, whole: Decimal): string`, for example `"46.00%"`
+  - `formatPercent(part: Decimal, whole: Decimal): string`, rounded up to two decimals, for example `"46.00%"`
 - Produces npm scripts `test`, `test:node22`, `test:node24`, `typecheck`, `lint`, `format`, `verify`. Task 11 adds `check` and `bin`; Task 13 adds `build:cases`.
 
-- [ ] **Step 1: Create `package.json`**
+- [x] **Step 1: Create `package.json`**
 
 ```json
 {
@@ -113,7 +116,7 @@ If a checkpoint shows a design problem, stop and fix it, updating the spec if ne
 }
 ```
 
-- [ ] **Step 2: Install the dev dependencies**
+- [x] **Step 2: Install the dev dependencies**
 
 Run:
 ```bash
@@ -122,7 +125,7 @@ npm install --save-dev @types/node@22
 ```
 Expected: `package-lock.json` created, `devDependencies` added to `package.json`, no errors.
 
-- [ ] **Step 3: Create `.gitattributes` and `.gitignore`**
+- [x] **Step 3: Create `.gitattributes` and `.gitignore`**
 
 `.gitattributes`:
 ```
@@ -134,7 +137,7 @@ Expected: `package-lock.json` created, `devDependencies` added to `package.json`
 node_modules/
 ```
 
-- [ ] **Step 4: Create `biome.json`**
+- [x] **Step 4: Create `biome.json`**
 
 ```json
 {
@@ -142,11 +145,11 @@ node_modules/
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": { "includes": ["**", "!**/built.json", "!cases/manifest.json"] },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
-  "linter": { "enabled": true, "rules": { "recommended": true } }
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } }
 }
 ```
 
-- [ ] **Step 5: Create `jsconfig.json`**
+- [x] **Step 5: Create `jsconfig.json`**
 
 ```json
 {
@@ -171,7 +174,7 @@ node_modules/
 }
 ```
 
-- [ ] **Step 6: Write the failing test `test/money.test.mjs`**
+- [x] **Step 6: Write the failing test `test/money.test.mjs`**
 
 ```js
 // @ts-check
@@ -231,21 +234,22 @@ describe("exceedsPercent", () => {
 });
 
 describe("formatPercent", () => {
-  test("shows two decimals and rounds half up", () => {
+  test("shows two decimals, rounded up so a share over a limit never shows as the limit", () => {
+    assert.equal(formatPercent(dec("4000.01"), dec("10000.00")), "40.01%");
     assert.equal(formatPercent(dec("4600.00"), dec("10000.00")), "46.00%");
-    assert.equal(formatPercent(dec("1"), dec("3")), "33.33%");
+    assert.equal(formatPercent(dec("1"), dec("3")), "33.34%");
     assert.equal(formatPercent(dec("2"), dec("3")), "66.67%");
     assert.equal(formatPercent(dec("0"), dec("500.00")), "0.00%");
   });
 });
 ```
 
-- [ ] **Step 7: Run the test and watch it fail**
+- [x] **Step 7: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/money.mjs`.
 
-- [ ] **Step 8: Implement `src/money.mjs`**
+- [x] **Step 8: Implement `src/money.mjs`**
 
 ```js
 // @ts-check
@@ -310,7 +314,8 @@ export function exceedsPercent(part, whole, percent) {
 }
 
 /**
- * `part` as a percentage of `whole`, with two decimals rounded half up.
+ * `part` as a percentage of `whole`, with two decimals rounded up, so a share
+ * just over a limit such as 40% never shows as "40.00%".
  * `part` must not be negative and `whole` must be positive.
  * @param {Decimal} part
  * @param {Decimal} whole
@@ -320,18 +325,18 @@ export function formatPercent(part, whole) {
   const scale = Math.max(part.scale, whole.scale);
   const partUnits = unitsAt(part, scale);
   const wholeUnits = unitsAt(whole, scale);
-  const basisPoints = (partUnits * 20000n + wholeUnits) / (2n * wholeUnits);
+  const basisPoints = (partUnits * 10000n + wholeUnits - 1n) / wholeUnits;
   const hundredths = String(basisPoints % 100n).padStart(2, "0");
   return `${basisPoints / 100n}.${hundredths}%`;
 }
 ```
 
-- [ ] **Step 9: Run the test and watch it pass**
+- [x] **Step 9: Run the test and watch it pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 8`, `# fail 0`.
 
-- [ ] **Step 10: Run every gate**
+- [x] **Step 10: Run every gate**
 
 Run, in order:
 ```bash
@@ -346,7 +351,7 @@ Expected:
 - `typecheck` prints nothing and exits 0.
 - `verify` ends with the Node 24 run showing `pass 8` and `fail 0`.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add .gitattributes .gitignore biome.json jsconfig.json package.json package-lock.json src/money.mjs test/money.test.mjs
