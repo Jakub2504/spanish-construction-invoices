@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Node: `"engines": { "node": ">=22" }`. `npm run verify` runs the tests on Node 22 and Node 24 through `npx -y -p node@<version>`; the machine's own Node 20 is not touched.
+- Node: `"engines": { "node": ">=22" }`. `npm run verify` runs the tests on Node 22 and Node 24 through `npx -y -p node@<version>`, so the Node installed on the machine (24.19 since 16 Sep 2026) does not change the result.
 - No runtime dependencies. Dev dependencies pinned exactly: `@biomejs/biome@2.5.14`, `typescript@7.0.2`, `@invopop/gobl@0.505.1`; plus `@types/node@22`.
 - Every `.mjs` starts with `// @ts-check`; types come from JSDoc; `npm run typecheck` must pass in strict mode.
 - TypeScript sees ES2022 and Node types only (`"lib": ["es2022"]`), not browser types. Verified: `fetch` and `process` stay typed and `document` is rejected.
