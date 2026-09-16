@@ -68,8 +68,7 @@ export function claimsRenovationReducedRate(invoice, facts) {
   if (facts.values.get("construction-work") !== "renovation") {
     return false;
   }
-  return facts.lines.some((line) => {
-    const gobl = invoice.lines?.[line.index];
-    return line.operation === "main" && gobl !== undefined && hasReducedVat(gobl);
-  });
+  return linesWhere(invoice, hasReducedVat).some(
+    (index) => facts.lines[index]?.operation === "main",
+  );
 }

@@ -1,15 +1,8 @@
 // @ts-check
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { materialsShare, readFacts, requireFacts } from "../src/facts.mjs";
-import {
-  DEFINITIONS,
-  general,
-  line,
-  reduced,
-  renovationFacts,
-  renovationInvoice,
-} from "../test-helpers/invoice.mjs";
+import { readFacts, requireFacts } from "../src/facts.mjs";
+import { DEFINITIONS, general, line, reduced, renovationFacts } from "../test-helpers/invoice.mjs";
 
 describe("readFacts", () => {
   test("an invoice without construction facts declares nothing", () => {
@@ -93,99 +86,6 @@ describe("requireFacts", () => {
         'customer-role is "boss", which is not developer, main-contractor, subcontractor or other',
         "customer-kind is not declared",
       ],
-    });
-  });
-});
-
-describe("materialsShare", () => {
-  test("adds up the base and the declared materials cost of the operation", () => {
-    const invoice = renovationInvoice();
-    assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
-      status: "known",
-      base: { units: 1000000n, scale: 2 },
-      materialsCost: { units: 320000n, scale: 2 },
-    });
-  });
-
-  test("uses each line's total after its own discount", () => {
-    const invoice = renovationInvoice({
-      lines: [
-        line("6000.00", reduced(), { "construction-cost": "labour" }),
-        line("4050.00", reduced(), {
-          "construction-cost": "materials",
-          "materials-cost": "3000.00",
-        }),
-      ],
-    });
-    const share = materialsShare(invoice, readFacts(invoice, DEFINITIONS));
-    assert.ok(share.status === "known");
-    assert.deepEqual(share.base, { units: 1005000n, scale: 2 });
-  });
-
-  test("leaves out the lines of other operations", () => {
-    const invoice = renovationInvoice({
-      lines: [
-        line("1000.00", reduced(), { "construction-cost": "labour" }),
-        line("500.00", general(), { "construction-operation": "appliance-sale" }),
-      ],
-    });
-    assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
-      status: "known",
-      base: { units: 100000n, scale: 2 },
-      materialsCost: { units: 0n, scale: 0 },
-    });
-  });
-
-  test("cannot judge while a line of the operation is not labelled", () => {
-    const invoice = renovationInvoice({ lines: [line("1000.00", reduced())] });
-    assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
-      status: "unknown",
-      why: "unlabelled",
-      paths: ["$.lines[0].item.meta.construction-cost"],
-    });
-  });
-
-  test("without the materials cost, reports what the materials were invoiced at", () => {
-    const invoice = renovationInvoice({
-      lines: [
-        line("5000.00", reduced(), { "construction-cost": "labour" }),
-        line("5000.00", reduced(), { "construction-cost": "materials" }),
-      ],
-    });
-    assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
-      status: "unknown",
-      why: "missing-cost",
-      paths: ["$.lines[1].item.meta.materials-cost"],
-      base: { units: 1000000n, scale: 2 },
-      invoicedMaterials: { units: 500000n, scale: 2 },
-    });
-  });
-
-  test("cannot split invoice-level discounts or charges", () => {
-    const invoice = renovationInvoice({ discounts: [{}], charges: [{}] });
-    assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
-      status: "unknown",
-      why: "adjustments",
-      paths: ["$.discounts", "$.charges"],
-    });
-  });
-
-  test("cannot judge an unreadable total or an operation without a positive base", () => {
-    const unreadable = renovationInvoice({
-      lines: [line("n/a", reduced(), { "construction-cost": "labour" })],
-    });
-    assert.deepEqual(materialsShare(unreadable, readFacts(unreadable, DEFINITIONS)), {
-      status: "unknown",
-      why: "unreadable-total",
-      paths: ["$.lines[0].total"],
-    });
-    const zero = renovationInvoice({
-      lines: [line("0.00", reduced(), { "construction-cost": "labour" })],
-    });
-    assert.deepEqual(materialsShare(zero, readFacts(zero, DEFINITIONS)), {
-      status: "unknown",
-      why: "no-base",
-      paths: ["$.lines[0].total"],
     });
   });
 });

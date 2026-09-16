@@ -47,7 +47,8 @@
 | `src/sources.mjs` | The four legal sources cited by findings |
 | `src/findings.mjs` | `Finding` and `Rule` types, `makeFinding`, `sortFindings` |
 | `src/definitions.mjs` | Load `facts.json`, validate a value, describe the allowed values |
-| `src/facts.mjs` | Read the declared facts, list missing ones, compute the materials share |
+| `src/facts.mjs` | Read the declared facts and list missing ones |
+| `src/materials-share.mjs` | Compute the materials share of the construction operation (split from `facts.mjs` at checkpoint 1) |
 | `src/claims.mjs` | What an invoice claims: reduced VAT, reverse charge, taxed lines |
 | `src/rules/*.mjs` | The eight rules, one per file |
 | `src/rules/index.mjs` | The ordered list of rules |
@@ -989,6 +990,8 @@ git commit -m "feat: declare the construction facts and validate their values" -
 
 ### Task 4: Reading the facts and the claims of an invoice
 
+> **Changed at checkpoint 1 (16 Sep 2026).** `materialsShare` and the `Share` types moved from `src/facts.mjs` (207 lines, two jobs) to `src/materials-share.mjs`, and their tests to `test/materials-share.test.mjs`; import `materialsShare` from there. Also simplified, with the same behaviour and tests: `readFacts` passes `materials-cost` straight to `parseDecimal`, `materialsShare` narrows the costs with `every` instead of a `flatMap` guard, and `claimsRenovationReducedRate` reuses `linesWhere`. The code below is the version before the checkpoint.
+
 **Files:**
 - Create: `src/facts.mjs`, `src/claims.mjs`, `test-helpers/invoice.mjs`
 - Test: `test/facts.test.mjs`, `test/claims.test.mjs`
@@ -1692,7 +1695,7 @@ git add src/facts.mjs src/claims.mjs test-helpers/invoice.mjs test/facts.test.mj
 git commit -m "feat: read construction facts and what an invoice claims" -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
 
-- [ ] **Step 10: Quality checkpoint 1**
+- [x] **Step 10: Quality checkpoint 1**
 
 Follow "Quality checkpoints" for Tasks 1 to 4: `npm run verify`, the structure review, the `simplify` skill, and a `refactor: cleanups at checkpoint 1` commit if anything changed.
 
@@ -1851,7 +1854,7 @@ Expected: FAIL, `Cannot find module` for `src/rules/reduced-rate-material-share.
 ```js
 // @ts-check
 import { claimsRenovationReducedRate } from "../claims.mjs";
-import { materialsShare } from "../facts.mjs";
+import { materialsShare } from "../materials-share.mjs";
 import { makeFinding } from "../findings.mjs";
 import { exceedsPercent, formatPercent } from "../money.mjs";
 import { SOURCES } from "../sources.mjs";
