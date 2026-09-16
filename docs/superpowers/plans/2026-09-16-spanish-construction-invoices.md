@@ -31,6 +31,7 @@
 - On this machine, create and edit files with the file tools, not Bash heredocs: heredocs have dropped backslashes, and the regexes in this plan contain them.
 - Commits are local, on `main`, never pushed. Every commit message ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
 - Test counts: `npm test` on Node 24 prints the summary as `ℹ tests N`; the Node 22 run inside `verify` prints `# tests N`. The expected counts in this plan apply to both.
+- Every legal source links to the article it cites, not to the top of the law: `https://www.boe.es/buscar/act.php?id=<BOE id>#a<article>`, for example `#a91` for "Ley 37/1992, art. 91.Uno.2.10º". Asked by Jakub on 16 Sep 2026, so that a reader lands on the article the finding applies. Each anchor was checked to open "Artículo N." in the BOE page. The code blocks of Tasks 2, 3 and 5 still show the old links: the change came after they were committed.
 
 ## File map
 
@@ -1988,7 +1989,7 @@ describe("reduced-rate-dwelling-age", () => {
         sources: [
           {
             title: "Ley 37/1992, art. 91.Uno.2.10º",
-            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
           },
         ],
       },
@@ -2162,7 +2163,7 @@ describe("reduced-rate-customer", () => {
         sources: [
           {
             title: "Ley 37/1992, art. 91.Uno.2.10º",
-            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
           },
         ],
       },
@@ -2236,7 +2237,7 @@ describe("reduced-rate-facts-missing", () => {
         sources: [
           {
             title: "Ley 37/1992, art. 91.Uno.2.10º",
-            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
           },
         ],
       },
@@ -2442,7 +2443,7 @@ describe("reverse-charge-scope", () => {
         sources: [
           {
             title: "Ley 37/1992, art. 84.Uno.2º.f",
-            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a84",
           },
         ],
       },
@@ -2513,7 +2514,7 @@ describe("reverse-charge-facts-missing", () => {
         sources: [
           {
             title: "Ley 37/1992, art. 84.Uno.2º.f",
-            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a84",
           },
         ],
       },
@@ -2696,7 +2697,7 @@ describe("legal-mention-not-in-json", () => {
         sources: [
           {
             title: "Real Decreto 1619/2012, art. 6.1.m",
-            url: "https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696",
+            url: "https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696#a6",
           },
         ],
       },
@@ -2748,7 +2749,7 @@ describe("document-discount-without-tax", () => {
         sources: [
           {
             title: "Ley 37/1992, art. 78.Tres.2º",
-            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+            url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a78",
           },
         ],
       },
@@ -2995,7 +2996,7 @@ describe("formatReport", () => {
         "  warn     SCI-TEST-01  test-rule",
         "           Something is off.",
         "           at $.meta.works-started",
-        "           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+        "           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
         "",
         "1 warning, 0 unknown",
         "",
@@ -4599,7 +4600,7 @@ cases/materials-over-40/built.json
   warn     SCI-REDUCED-RATE-01  reduced-rate-material-share
            Materials cost 46.00% of the operation's base. The reduced rate for a renovation allows 40% at most.
            at $.lines[1].item.meta.materials-cost
-           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740
+           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91
 
 1 warning, 0 unknown
 ```
@@ -4651,7 +4652,7 @@ cases/materials-over-40/built.json
   warn     SCI-REDUCED-RATE-01  reduced-rate-material-share
            Materials cost 46.00% of the operation's base. The reduced rate for a renovation allows 40% at most.
            at $.lines[1].item.meta.materials-cost
-           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740
+           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91
 
 1 warning, 0 unknown
 ```
@@ -4733,12 +4734,26 @@ for url in https://gobl.org https://jakub-wysocki-cv.netlify.app/articles/immuta
   echo "$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 30 "$url")  $url"
 done
 ```
-Expected: `200` for every URL. Then open each relative link (`cases/*/notes.md`, `conventions/facts.json`, the spec) and confirm the file exists. Compare the numbers in the README (205.00, 105.00, v0.505.0, v0.82, 46%) with `built.json`, `cases/manifest.json` and the notes.
+Expected: `200` for every URL. A status code says nothing about the `#a<article>` anchors, because the anchor never reaches the server, so check that each cited anchor opens its article:
+```bash
+node --input-type=module -e '
+import { SOURCES } from "./src/sources.mjs";
+for (const { title, url } of Object.values(SOURCES)) {
+  const [page, anchor] = url.split("#");
+  const html = await (await fetch(page)).text();
+  const at = html.indexOf(`id="${anchor}"`);
+  const first = at >= 0 ? html.indexOf("Artículo ", at) : -1;
+  const ok = first >= 0 && html.startsWith(`Artículo ${anchor.slice(1)}.`, first);
+  console.log(ok ? "ok  " : "FAIL", url, "|", title);
+}
+'
+```
+Expected: four `ok` lines. Then open each relative link (`cases/*/notes.md`, `conventions/facts.json`, the spec) and confirm the file exists. Compare the numbers in the README (205.00, 105.00, v0.505.0, v0.82, 46%) with `built.json`, `cases/manifest.json` and the notes.
 
 - [ ] **Step 8: Bring the spec up to date with what was built**
 
 Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`:
-- In **Components**, add rows for `src/sources.mjs` (the legal sources), `src/definitions.mjs` (loads and validates `facts.json`), `src/claims.mjs` (what an invoice claims), `src/format.mjs` (the text report), `src/cases.mjs` (builds one case) and `src/cli.mjs` (the command logic behind `bin/check.mjs`), and describe `src/engine.mjs` as refusing a CLI older than core v0.505.0.
+- In **Components**, add rows for `src/sources.mjs` (the legal sources), `src/definitions.mjs` (loads and validates `facts.json`), `src/claims.mjs` (what an invoice claims), `src/materials-share.mjs` (the materials share of the operation), `src/format.mjs` (the text report), `src/cases.mjs` (builds one case) and `src/cli.mjs` (the command logic behind `bin/check.mjs`), and describe `src/engine.mjs` as refusing a CLI older than core v0.505.0.
 - In **Error handling**, change the exit codes line to: "Exit codes: 0 when there are no findings, only `unknown` findings, or only the notice; 1 when there is any `warn`; 2 when the command cannot read the file or it is not a GOBL invoice."
 - In **When rules run**, add: "`SCI-REDUCED-RATE-01` does not run on credit or debit notes: they adjust part of an operation, and the 40% applies to the whole operation."
 - In **Repository layout**, add `src/cli.mjs`, `test/` and `test-helpers/`.

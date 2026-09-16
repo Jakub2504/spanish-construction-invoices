@@ -17,7 +17,7 @@ describe("makeFinding", () => {
       sources: [
         {
           title: "Ley 37/1992, art. 91.Uno.2.10º",
-          url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+          url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
         },
       ],
     });
@@ -43,9 +43,17 @@ describe("sortFindings", () => {
 });
 
 describe("SOURCES", () => {
-  test("every source is a consolidated text in the BOE", () => {
+  test("each link opens the article its title cites, in the BOE's consolidated text", () => {
+    /** @type {Record<string, string>} */
+    const boeIds = {
+      "Ley 37/1992": "BOE-A-1992-28740",
+      "Real Decreto 1619/2012": "BOE-A-2012-14696",
+    };
     for (const source of Object.values(SOURCES)) {
-      assert.match(source.url, /^https:\/\/www\.boe\.es\/buscar\/act\.php\?id=BOE-A-/);
+      const match = /^(.+), art\. (\d+)\./.exec(source.title);
+      assert.ok(match, `no article in "${source.title}"`);
+      const [, law, article] = match;
+      assert.equal(source.url, `https://www.boe.es/buscar/act.php?id=${boeIds[law]}#a${article}`);
     }
   });
 });

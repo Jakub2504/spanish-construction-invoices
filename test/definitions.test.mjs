@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { describeAllowed, isAllowed, loadDefinitions } from "../src/definitions.mjs";
+import { SOURCES } from "../src/sources.mjs";
 
 const definitions = loadDefinitions();
 
@@ -41,10 +42,13 @@ describe("loadDefinitions", () => {
     }
   });
 
-  test("points every legal source at a consolidated text in the BOE", () => {
+  test("cites only the sources findings cite, with the same link, in both languages", () => {
+    const cited = Object.values(SOURCES).map((source) => `${source.title} ${source.url}`);
     for (const d of definitions) {
       for (const source of d.sources) {
-        assert.match(source.url, /^https:\/\/www\.boe\.es\/buscar\/act\.php\?id=BOE-A-/);
+        for (const title of [source.title.en, source.title.es]) {
+          assert.ok(cited.includes(`${title} ${source.url}`), `${d.key}: ${title} ${source.url}`);
+        }
       }
     }
   });

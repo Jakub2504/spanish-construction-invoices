@@ -52,7 +52,7 @@ describe("reduced-rate-material-share", () => {
           sources: [
             {
               title: "Ley 37/1992, art. 91.Uno.2.10º",
-              url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740",
+              url: "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
             },
           ],
         },

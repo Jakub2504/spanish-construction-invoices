@@ -194,7 +194,7 @@ Findings keep those three fields and add three of their own:
   "severity": "warn",
   "paths": ["$.lines[1].item.meta.materials-cost"],
   "message": "Materials cost 46% of the operation's base. The reduced rate allows 40% at most.",
-  "sources": [{ "title": "Ley 37/1992, art. 91.Uno.2.10º", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740" }]
+  "sources": [{ "title": "Ley 37/1992, art. 91.Uno.2.10º", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91" }]
 }
 ```
 
