@@ -3042,6 +3042,8 @@ git commit -m "feat: remind about the reverse-charge mention and flag untaxed di
 
 ### Task 10: The rule list, `check` and the text report
 
+> **Changed while executing (17 Sep 2026).** `check` has no `rules` parameter: no test, no later task and no command passes one, so it was dead code. Two tests changed, keeping the count at 80. The no-facts test uses a line at 10% instead of 21%: with a 21% line, a `check` that ran every rule gave the same findings, so that mutation survived the plan's test (checked). At 10%, `SCI-REDUCED-RATE-04` would report the missing `construction-work` if it ran. The format test adds an unknown finding with no paths: with only a warning, a report that always counted 0 unknowns survived the plan's test (checked), and the branch that skips "at" for empty paths was never run. Twelve mutations of the three files, each caught by a test. Step 10, the quality checkpoint, is left for a fresh session. The code below is what was committed.
+
 **Files:**
 - Create: `src/rules/index.mjs`, `src/check.mjs`, `src/format.mjs`
 - Test: `test/check.test.mjs`, `test/format.test.mjs`
@@ -3051,10 +3053,10 @@ git commit -m "feat: remind about the reverse-charge mention and flag untaxed di
 - Produces:
   - `RULES: readonly Rule[]` in `src/rules/index.mjs`, in code order
   - `Report`: `{ notice: string | null, findings: Finding[] }` and `NO_FACTS_NOTICE: string` in `src/check.mjs`
-  - `check(invoice: InvoiceView, definitions: Definition[], rules?: readonly Rule[]): Report`
+  - `check(invoice: InvoiceView, definitions: Definition[]): Report`
   - `formatReport(name: string, report: Report): string` in `src/format.mjs`
 
-- [ ] **Step 1: Write the failing test `test/check.test.mjs`**
+- [x] **Step 1: Write the failing test `test/check.test.mjs`**
 
 ```js
 // @ts-check
@@ -3064,8 +3066,8 @@ import { check, NO_FACTS_NOTICE } from "../src/check.mjs";
 import { RULES } from "../src/rules/index.mjs";
 import {
   DEFINITIONS,
-  general,
   line,
+  reduced,
   renovationInvoice,
   renovationWith,
 } from "../test-helpers/invoice.mjs";
@@ -3102,7 +3104,8 @@ describe("check", () => {
   });
 
   test("without construction facts, runs only the rules that need none, and says so", () => {
-    const report = check({ lines: [line("10000.00", general())], discounts: [{}] }, DEFINITIONS);
+    // At 10%, SCI-REDUCED-RATE-04 would ask for construction-work if it ran.
+    const report = check({ lines: [line("10000.00", reduced())], discounts: [{}] }, DEFINITIONS);
     assert.equal(report.notice, NO_FACTS_NOTICE);
     assert.deepEqual(
       report.findings.map((finding) => finding.code),
@@ -3118,7 +3121,7 @@ describe("check", () => {
 });
 ```
 
-- [ ] **Step 2: Write the failing test `test/format.test.mjs`**
+- [x] **Step 2: Write the failing test `test/format.test.mjs`**
 
 ```js
 // @ts-check
@@ -3132,17 +3135,21 @@ const INFO = { code: "SCI-TEST-01", id: "test-rule", sources: [SOURCES.reducedRa
 
 describe("formatReport", () => {
   test("prints each finding with its code, message, paths and sources, then a summary", () => {
-    const finding = makeFinding(INFO, "warn", ["$.meta.works-started"], "Something is off.");
+    const warning = makeFinding(INFO, "warn", ["$.meta.works-started"], "Something is off.");
+    const unknown = makeFinding(INFO, "unknown", [], "Something cannot be checked.");
     assert.equal(
-      formatReport("cases/demo/built.json", { notice: null, findings: [finding] }),
+      formatReport("cases/demo/built.json", { notice: null, findings: [warning, unknown] }),
       [
         "cases/demo/built.json",
         "  warn     SCI-TEST-01  test-rule",
         "           Something is off.",
         "           at $.meta.works-started",
         "           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
+        "  unknown  SCI-TEST-01  test-rule",
+        "           Something cannot be checked.",
+        "           Ley 37/1992, art. 91.Uno.2.10º  https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91",
         "",
-        "1 warning, 0 unknown",
+        "1 warning, 1 unknown",
         "",
       ].join("\n"),
     );
@@ -3151,20 +3158,25 @@ describe("formatReport", () => {
   test("shows the notice and says when there is nothing to report", () => {
     assert.equal(
       formatReport("invoice.json", { notice: "No facts.", findings: [] }),
-      ["invoice.json", "  note     No facts.", "  no findings", "", "0 warnings, 0 unknown", ""].join(
-        "\n",
-      ),
+      [
+        "invoice.json",
+        "  note     No facts.",
+        "  no findings",
+        "",
+        "0 warnings, 0 unknown",
+        "",
+      ].join("\n"),
     );
   });
 });
 ```
 
-- [ ] **Step 3: Run the tests and watch them fail**
+- [x] **Step 3: Run the tests and watch them fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/check.mjs`, `src/rules/index.mjs` and `src/format.mjs`.
 
-- [ ] **Step 4: Implement `src/rules/index.mjs`**
+- [x] **Step 4: Implement `src/rules/index.mjs`**
 
 ```js
 // @ts-check
@@ -3190,7 +3202,7 @@ export const RULES = Object.freeze([
 ]);
 ```
 
-- [ ] **Step 5: Implement `src/check.mjs`**
+- [x] **Step 5: Implement `src/check.mjs`**
 
 ```js
 // @ts-check
@@ -3202,7 +3214,6 @@ import { RULES } from "./rules/index.mjs";
  * @typedef {import("./definitions.mjs").Definition} Definition
  * @typedef {import("./facts.mjs").InvoiceView} InvoiceView
  * @typedef {import("./findings.mjs").Finding} Finding
- * @typedef {import("./findings.mjs").Rule} Rule
  * @typedef {{ notice: string | null, findings: Finding[] }} Report
  */
 
@@ -3213,19 +3224,18 @@ export const NO_FACTS_NOTICE =
  * Runs the rules over one built GOBL invoice. It reads the document and never changes it.
  * @param {InvoiceView} invoice
  * @param {Definition[]} definitions
- * @param {readonly Rule[]} [rules]
  * @returns {Report}
  */
-export function check(invoice, definitions, rules = RULES) {
+export function check(invoice, definitions) {
   const facts = readFacts(invoice, definitions);
-  const findings = rules
-    .filter((rule) => facts.declared || !rule.needsFacts)
-    .flatMap((rule) => rule.run(invoice, facts));
+  const findings = RULES.filter((rule) => facts.declared || !rule.needsFacts).flatMap((rule) =>
+    rule.run(invoice, facts),
+  );
   return { notice: facts.declared ? null : NO_FACTS_NOTICE, findings: sortFindings(findings) };
 }
 ```
 
-- [ ] **Step 6: Implement `src/format.mjs`**
+- [x] **Step 6: Implement `src/format.mjs`**
 
 ```js
 // @ts-check
@@ -3265,20 +3275,20 @@ export function formatReport(name, report) {
 }
 ```
 
-- [ ] **Step 7: Run the tests and watch them pass**
+- [x] **Step 7: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 80`, `# fail 0`.
 
-- [ ] **Step 8: Run the fast gates**
+- [x] **Step 8: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
-git add src/rules/index.mjs src/check.mjs src/format.mjs test/check.test.mjs test/format.test.mjs
+git add src/rules/index.mjs src/check.mjs src/format.mjs test/check.test.mjs test/format.test.mjs docs/superpowers/plans/2026-09-16-spanish-construction-invoices.md
 git commit -m "feat: run every rule over an invoice and format the report" -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
 
@@ -3289,6 +3299,8 @@ Follow "Quality checkpoints" for Tasks 5 to 10. Look in particular at the eight 
 ---
 
 ### Task 11: The `sci-check` command
+
+> **Before starting (noted on 17 Sep 2026).** `main` below only checks `$schema`, and the global constraints say the checker never throws on a document. A file with the invoice `$schema` but not GOBL's shape still makes `check` throw: `readFacts` reads `line.item.meta` without checking `item`, and the mention rule reads `note.text`. Decide with a failing test first: a clear exit code 2 from `main` ("does not look like a built GOBL invoice"), or reads that tolerate the missing parts.
 
 **Files:**
 - Create: `src/cli.mjs`, `bin/check.mjs`
