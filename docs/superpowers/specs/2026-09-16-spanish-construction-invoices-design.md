@@ -39,7 +39,10 @@ Reverse charge in construction has the same shape. Under art. 84.Uno.2º.f it
 covers works for the urbanisation of land or the construction or rehabilitation
 of buildings, contracted between the developer and the contractor, and it extends
 to the main contractor and to subcontractors in the same conditions. An ordinary
-renovation is not on that list. GOBL applies a reverse charge to any line that
+renovation is not on that list. The customer must also act as a business, and a
+community of owners that has its building worked on does not, as a rule ([DGT
+ruling V1576-25](https://petete.tributos.hacienda.gob.es/consultas/?num_consulta=V1576-25),
+5 Sep 2025). GOBL applies a reverse charge to any line that
 carries the key.
 
 So the checker never decides a rate. It reports what the declared facts do not
@@ -247,8 +250,8 @@ what GOBL already rejects.
 | `SCI-REDUCED-RATE-02` | `reduced-rate-dwelling-age` | warn / unknown | The works started less than two years after the dwelling was finished (warn); either date is missing (unknown) | Ley 37/1992, art. 91.Uno.2.10º |
 | `SCI-REDUCED-RATE-03` | `reduced-rate-customer` | warn / unknown | The customer acts as a business, or a customer who is not a community of owners does not use the dwelling privately (warn); `customer-kind` is missing, or `dwelling-use` is missing for a customer who is neither a business nor a community of owners (unknown). A community of owners needs no `dwelling-use` | Ley 37/1992, art. 91.Uno.2.10º |
 | `SCI-REDUCED-RATE-04` | `reduced-rate-facts-missing` | unknown | Reduced-rate lines on an invoice that declares construction facts but no `construction-work`, so the checker cannot tell whether the reduced-rate rules apply | Ley 37/1992, art. 91.Uno.2.10º |
-| `SCI-REVERSE-CHARGE-01` | `reverse-charge-scope` | warn | Reverse charge on work declared as `renovation` or `other`, or for a customer who is a private individual or whose role is `other` | Ley 37/1992, art. 84.Uno.2º.f |
-| `SCI-REVERSE-CHARGE-02` | `reverse-charge-facts-missing` | unknown | Reverse charge with no declared `construction-work` or `customer-role` | Ley 37/1992, art. 84.Uno.2º.f |
+| `SCI-REVERSE-CHARGE-01` | `reverse-charge-scope` | warn | Reverse charge on work declared as `renovation` or `other`, or for a customer who is a private individual or a community of owners, or whose role is `other` | Ley 37/1992, art. 84.Uno.2º.f |
+| `SCI-REVERSE-CHARGE-02` | `reverse-charge-facts-missing` | unknown | Reverse charge with no declared `construction-work` or `customer-role`, or with no `customer-kind` when the customer is the developer (a main contractor or a subcontractor acts as a business by definition) | Ley 37/1992, art. 84.Uno.2º.f |
 | `SCI-MENTION-01` | `legal-mention-not-in-json` | unknown | Reverse charge is used and the built JSON has no note with the required mention, so it must come from the converter or the renderer | RD 1619/2012, art. 6.1.m |
 | `SCI-DISCOUNT-01` | `document-discount-without-tax` | warn | An invoice-level discount declares no `taxes` on an invoice with taxed lines | Ley 37/1992, art. 78.Tres.2º |
 

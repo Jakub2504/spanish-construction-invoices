@@ -2439,7 +2439,7 @@ git commit -m "feat: check the customer and the kind of work behind a reduced ra
 
 ### Task 8: Rules `SCI-REVERSE-CHARGE-01` (scope) and `SCI-REVERSE-CHARGE-02` (missing facts)
 
-> **Before starting (noted on 17 Sep 2026).** `customer-kind` now also takes `community-of-owners` (see Task 7). Reverse charge under art. 84.Uno.2º needs a customer who acts as a business, and `reverse-charge-scope` below only flags `private-individual`. Check against the law and DGT rulings whether a community of owners must be flagged too, then change the rule and its tests with TDD.
+> **Changed while executing (17 Sep 2026).** Art. 84.Uno.2º applies reverse charge only to "los empresarios o profesionales para quienes se realicen las operaciones" (checked in the BOE's consolidated text, in force since 1 Jan 2023). Two gaps followed from that. (1) A community of owners that has its building rehabilitated does not act as a business, so reverse charge does not apply (DGT ruling V1576-25, 5 Sep 2025, read on the DGT's own site), and with the plan's code the rule said nothing. `reverse-charge-scope` now flags `community-of-owners` as well as `private-individual`, and its message says the customer must be "a business acting as" the developer, the main contractor or a subcontractor. (2) A developer can be an individual or a community of owners, so with the plan's code a developer with no `customer-kind` passed in silence, against the global constraint that the checker never assumes a missing fact. `reverse-charge-facts-missing` now needs `customer-kind` when the customer is the developer; a main contractor or a subcontractor acts as a business by definition. One test added ("warns when the customer does not act as a business"), so every expected count from here on is one higher than first planned, and this plan now says so. Assertions added inside existing tests: urbanisation for a subcontractor passes, a subcontractor with no `customer-kind` passes, a developer with no `customer-kind` is unknown. Sixteen mutations of the two rules, each caught by a test. The spec's rows for both rules say the same. The code below is what was committed.
 
 **Files:**
 - Create: `src/rules/reverse-charge-scope.mjs`, `src/rules/reverse-charge-facts-missing.mjs`
@@ -2449,7 +2449,7 @@ git commit -m "feat: check the customer and the kind of work behind a reduced ra
 - Consumes: `readFacts`, `requireFacts` (Task 4); `linesWhere`, `hasReverseCharge` (Task 4); `makeFinding`, `Rule` (Tasks 2 and 5); `SOURCES` (Task 2); `subcontractFacts`, `subcontractInvoice`, `line`, `general` (test helpers).
 - Produces: `reverseChargeScope: Rule`, `reverseChargeFactsMissing: Rule`
 
-- [ ] **Step 1: Write the failing test `test/rules/reverse-charge-scope.test.mjs`**
+- [x] **Step 1: Write the failing test `test/rules/reverse-charge-scope.test.mjs`**
 
 ```js
 // @ts-check
@@ -2476,13 +2476,19 @@ function subcontractWith(changes) {
 }
 
 const LAW =
-  "Reverse charge in construction covers urbanisation, construction and rehabilitation work invoiced to the developer, the main contractor or a subcontractor.";
+  "Reverse charge in construction covers urbanisation, construction and rehabilitation work invoiced to a business acting as the developer, the main contractor or a subcontractor.";
 
 describe("reverse-charge-scope", () => {
-  test("says nothing for construction or rehabilitation work for the chain", () => {
+  test("says nothing for urbanisation, construction or rehabilitation work for the chain", () => {
     assert.deepEqual(run(subcontractInvoice()), []);
     assert.deepEqual(
       run(subcontractWith({ "construction-work": "rehabilitation", "customer-role": "developer" })),
+      [],
+    );
+    assert.deepEqual(
+      run(
+        subcontractWith({ "construction-work": "urbanization", "customer-role": "subcontractor" }),
+      ),
       [],
     );
   });
@@ -2503,6 +2509,31 @@ describe("reverse-charge-scope", () => {
         ],
       },
     ]);
+  });
+
+  test("warns when the customer does not act as a business", () => {
+    // A community of owners that has its building rehabilitated, as in DGT ruling V1576-25.
+    const community = subcontractWith({
+      "construction-work": "rehabilitation",
+      "customer-kind": "community-of-owners",
+      "customer-role": "developer",
+    });
+    assert.deepEqual(
+      run(community).map(({ severity, paths, message }) => ({ severity, paths, message })),
+      [
+        {
+          severity: "warn",
+          paths: ["$.meta.customer-kind"],
+          message: `${LAW} Here: the customer is a community of owners.`,
+        },
+      ],
+    );
+    assert.deepEqual(
+      run(subcontractWith({ "customer-kind": "private-individual" })).map(
+        (finding) => finding.message,
+      ),
+      [`${LAW} Here: the customer is a private individual.`],
+    );
   });
 
   test("names every problem at once", () => {
@@ -2534,7 +2565,7 @@ describe("reverse-charge-scope", () => {
 });
 ```
 
-- [ ] **Step 2: Write the failing test `test/rules/reverse-charge-facts-missing.test.mjs`**
+- [x] **Step 2: Write the failing test `test/rules/reverse-charge-facts-missing.test.mjs`**
 
 ```js
 // @ts-check
@@ -2550,8 +2581,13 @@ function run(invoice) {
 }
 
 describe("reverse-charge-facts-missing", () => {
-  test("says nothing when the work and the customer's role are declared", () => {
+  test("says nothing when the facts reverse charge depends on are declared", () => {
     assert.deepEqual(run(subcontractInvoice()), []);
+    // A main contractor or a subcontractor acts as a business, so customer-kind is not needed.
+    const subcontractor = subcontractInvoice({
+      meta: { "construction-work": "construction", "customer-role": "subcontractor" },
+    });
+    assert.deepEqual(run(subcontractor), []);
   });
 
   test("cannot check reverse charge without those facts", () => {
@@ -2574,6 +2610,20 @@ describe("reverse-charge-facts-missing", () => {
         ],
       },
     ]);
+    // A developer can be an individual or a community of owners, so customer-kind is needed.
+    const developer = subcontractInvoice({
+      meta: { "construction-work": "construction", "customer-role": "developer" },
+    });
+    assert.deepEqual(
+      run(developer).map(({ paths, message }) => ({ paths, message })),
+      [
+        {
+          paths: ["$.meta.customer-kind"],
+          message:
+            "Reverse charge is used, but it cannot be checked: customer-kind is not declared.",
+        },
+      ],
+    );
   });
 
   test("does not run without reverse charge", () => {
@@ -2582,12 +2632,12 @@ describe("reverse-charge-facts-missing", () => {
 });
 ```
 
-- [ ] **Step 3: Run the tests and watch them fail**
+- [x] **Step 3: Run the tests and watch them fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for both rule files.
 
-- [ ] **Step 4: Implement `src/rules/reverse-charge-scope.mjs`**
+- [x] **Step 4: Implement `src/rules/reverse-charge-scope.mjs`**
 
 ```js
 // @ts-check
@@ -2612,10 +2662,18 @@ const WORK_OUT_OF_SCOPE = {
   other: "the work is declared as neither urbanisation, construction nor rehabilitation",
 };
 
+const CUSTOMER_NOT_A_BUSINESS = {
+  "private-individual": "the customer is a private individual",
+  "community-of-owners": "the customer is a community of owners",
+};
+
 /**
  * Art. 84.Uno.2º.f: reverse charge in construction covers the urbanisation of land and the
- * construction or rehabilitation of buildings, for the developer, the main contractor or a
- * subcontractor. Missing facts are reported by `reverse-charge-facts-missing`.
+ * construction or rehabilitation of buildings, for a business acting as the developer, the main
+ * contractor or a subcontractor. A community of owners that has its building worked on does not
+ * act as a business, as a rule (DGT ruling V1576-25, 5 Sep 2025:
+ * https://petete.tributos.hacienda.gob.es/consultas/?num_consulta=V1576-25). Missing facts are
+ * reported by `reverse-charge-facts-missing`.
  * @param {InvoiceView} invoice
  * @param {Facts} facts
  * @returns {Finding[]}
@@ -2633,9 +2691,10 @@ function run(invoice, facts) {
     paths.push("$.meta.construction-work");
     problems.push(WORK_OUT_OF_SCOPE[work]);
   }
-  if (facts.values.get("customer-kind") === "private-individual") {
+  const kind = facts.values.get("customer-kind");
+  if (kind === "private-individual" || kind === "community-of-owners") {
     paths.push("$.meta.customer-kind");
-    problems.push("the customer is a private individual");
+    problems.push(CUSTOMER_NOT_A_BUSINESS[kind]);
   }
   if (facts.values.get("customer-role") === "other") {
     paths.push("$.meta.customer-role");
@@ -2644,7 +2703,7 @@ function run(invoice, facts) {
   if (problems.length === 0) {
     return [];
   }
-  const message = `Reverse charge in construction covers urbanisation, construction and rehabilitation work invoiced to the developer, the main contractor or a subcontractor. Here: ${problems.join("; ")}.`;
+  const message = `Reverse charge in construction covers urbanisation, construction and rehabilitation work invoiced to a business acting as the developer, the main contractor or a subcontractor. Here: ${problems.join("; ")}.`;
   return [makeFinding(INFO, "warn", paths, message)];
 }
 
@@ -2652,7 +2711,7 @@ function run(invoice, facts) {
 export const reverseChargeScope = { ...INFO, needsFacts: true, run };
 ```
 
-- [ ] **Step 5: Implement `src/rules/reverse-charge-facts-missing.mjs`**
+- [x] **Step 5: Implement `src/rules/reverse-charge-facts-missing.mjs`**
 
 ```js
 // @ts-check
@@ -2674,7 +2733,9 @@ const INFO = {
 };
 
 /**
- * Reverse charge in construction depends on the kind of work and on the customer's role.
+ * Reverse charge in construction depends on the kind of work, on the customer's role and on the
+ * customer acting as a business. A main contractor or a subcontractor does so by definition, but
+ * a developer can be an individual or a community of owners, so then `customer-kind` is needed.
  * @param {InvoiceView} invoice
  * @param {Facts} facts
  * @returns {Finding[]}
@@ -2683,7 +2744,11 @@ function run(invoice, facts) {
   if (linesWhere(invoice, hasReverseCharge).length === 0) {
     return [];
   }
-  const needed = requireFacts(facts, ["construction-work", "customer-role"]);
+  const keys =
+    facts.values.get("customer-role") === "developer"
+      ? ["construction-work", "customer-kind", "customer-role"]
+      : ["construction-work", "customer-role"];
+  const needed = requireFacts(facts, keys);
   if (needed.ok) {
     return [];
   }
@@ -2695,20 +2760,20 @@ function run(invoice, facts) {
 export const reverseChargeFactsMissing = { ...INFO, needsFacts: true, run };
 ```
 
-- [ ] **Step 6: Run the tests and watch them pass**
+- [x] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 65`, `# fail 0`.
+Expected: PASS, `# tests 66`, `# fail 0`.
 
-- [ ] **Step 7: Run the fast gates**
+- [x] **Step 7: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
-git add src/rules/reverse-charge-scope.mjs src/rules/reverse-charge-facts-missing.mjs test/rules/reverse-charge-scope.test.mjs test/rules/reverse-charge-facts-missing.test.mjs
+git add src/rules/reverse-charge-scope.mjs src/rules/reverse-charge-facts-missing.mjs test/rules/reverse-charge-scope.test.mjs test/rules/reverse-charge-facts-missing.test.mjs docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md docs/superpowers/plans/2026-09-16-spanish-construction-invoices.md
 git commit -m "feat: check the scope of reverse charge in construction" -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
 
@@ -2935,7 +3000,7 @@ export const documentDiscountWithoutTax = { ...INFO, needsFacts: false, run };
 - [ ] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 72`, `# fail 0`.
+Expected: PASS, `# tests 73`, `# fail 0`.
 
 - [ ] **Step 7: Run the fast gates**
 
@@ -3179,7 +3244,7 @@ export function formatReport(name, report) {
 - [ ] **Step 7: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 79`, `# fail 0`.
+Expected: PASS, `# tests 80`, `# fail 0`.
 
 - [ ] **Step 8: Run the fast gates**
 
@@ -3369,7 +3434,7 @@ Expected: `package.json` now has `"bin": { "sci-check": "bin/check.mjs" }` and a
 - [ ] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 84`, `# fail 0`.
+Expected: PASS, `# tests 85`, `# fail 0`.
 
 - [ ] **Step 7: Try it by hand, as a user would**
 
@@ -3736,7 +3801,7 @@ export async function createEngine({
 - [ ] **Step 4: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 89`, `# fail 0`.
+Expected: PASS, `# tests 90`, `# fail 0`.
 
 - [ ] **Step 5: Check the adapter against the real CLI, once, by hand**
 
@@ -3968,7 +4033,7 @@ Expected: `package.json` has a `build:cases` script.
 - [ ] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 92`, `# fail 0`.
+Expected: PASS, `# tests 93`, `# fail 0`.
 
 - [ ] **Step 7: Run the fast gates**
 
@@ -4602,7 +4667,7 @@ Maintenance work for a business: 10,000.00 at 21%, with a 5% discount agreed on 
 - [ ] **Step 15: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 101`, `# fail 0`.
+Expected: PASS, `# tests 102`, `# fail 0`.
 
 - [ ] **Step 16: Use the command on a case, as a reader of the README would**
 
@@ -4817,7 +4882,7 @@ Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`
 - [ ] **Step 9: Run every gate**
 
 Run: `npm run format`, then `npm run verify`.
-Expected: no lint or type errors, `pass 101` and `fail 0` on Node 22 and on Node 24.
+Expected: no lint or type errors, `pass 102` and `fail 0` on Node 22 and on Node 24.
 
 - [ ] **Step 10: Commit**
 
@@ -4847,7 +4912,7 @@ npm run verify
 npm run build:cases
 git diff --exit-code -- cases
 ```
-Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 101`; `build:cases` prints the seven cases with core v0.505.0; no diff.
+Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 102`; `build:cases` prints the seven cases with core v0.505.0; no diff.
 
 - [ ] **Step 3: Run the command on every case and compare with the expected exit codes**
 
