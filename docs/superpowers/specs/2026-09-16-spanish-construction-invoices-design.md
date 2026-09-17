@@ -253,7 +253,7 @@ what GOBL already rejects.
 | `SCI-REVERSE-CHARGE-01` | `reverse-charge-scope` | warn | Reverse charge on work declared as `renovation` or `other`, or for a customer who is a private individual or a community of owners, or whose role is `other` | Ley 37/1992, art. 84.Uno.2º.f |
 | `SCI-REVERSE-CHARGE-02` | `reverse-charge-facts-missing` | unknown | Reverse charge with no declared `construction-work` or `customer-role`, or with no `customer-kind` when the customer is the developer (a main contractor or a subcontractor acts as a business by definition) | Ley 37/1992, art. 84.Uno.2º.f |
 | `SCI-MENTION-01` | `legal-mention-not-in-json` | unknown | Reverse charge is used and the built JSON has no note with the required mention, so it must come from the converter or the renderer | RD 1619/2012, art. 6.1.m |
-| `SCI-DISCOUNT-01` | `document-discount-without-tax` | warn | An invoice-level discount declares no `taxes` on an invoice with taxed lines | Ley 37/1992, art. 78.Tres.2º |
+| `SCI-DISCOUNT-01` | `document-discount-without-tax` | warn | An invoice-level discount declares no VAT in its `taxes` on an invoice with taxed lines (GOBL takes a discount off the base of the taxes it declares, and only those) | Ley 37/1992, art. 78.Tres.2º |
 
 **When rules run.** Rules 01 to 07 need construction facts. The reduced-rate rules
 run when `construction-work` is `renovation`, or when it is missing (rule 04). A

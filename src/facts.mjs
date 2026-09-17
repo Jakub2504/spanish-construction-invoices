@@ -21,7 +21,7 @@ import { parseDecimal } from "./money.mjs";
  * @property {string} [type]
  * @property {Record<string, string>} [meta]
  * @property {LineView[]} [lines]
- * @property {{ taxes?: unknown[] }[]} [discounts]
+ * @property {{ taxes?: import("@invopop/gobl").tax.Combo[] }[]} [discounts]
  * @property {unknown[]} [charges]
  * @property {{ text: string }[]} [notes]
  */

@@ -2781,6 +2781,8 @@ git commit -m "feat: check the scope of reverse charge in construction" -m "Co-A
 
 ### Task 9: Rules `SCI-MENTION-01` (the printed mention) and `SCI-DISCOUNT-01` (discounts without tax)
 
+> **Changed while executing (17 Sep 2026).** (1) GOBL takes an invoice-level discount off the base of each tax the discount declares, and only those. Checked with `gobl build` on core v0.505.0: 10000.00 at 21% with a 5% discount gives 2100.00 of VAT with no `taxes`, 1995.00 with VAT, and 2100.00 again when the discount declares only IRPF. The plan's rule looked for any tax, so an IRPF-only discount passed in silence; it now looks for VAT. `InvoiceView.discounts` in `src/facts.mjs` is typed with GOBL's `tax.Combo` instead of `unknown` (the code block of Task 4 still shows `unknown[]`). The message also changed: "left out of the VAT base by GOBL" could be read as the very thing the law asks for. (2) The mention is compared without accents, case or repeated spaces, after Unicode NFD, so a note that writes the accent as a separate mark, or splits the phrase over two lines, no longer gets a false reminder; one normalised phrase replaces the list of two. Assertions added inside existing tests, so the count stays at 73: the IRPF-only discount, a discount with VAT and IRPF, and four ways to write the mention in a second note. Fourteen mutations of the two rules, each caught by a test. The spec's row for `SCI-DISCOUNT-01` says the same. The code below is what was committed.
+
 **Files:**
 - Create: `src/rules/legal-mention-not-in-json.mjs`, `src/rules/document-discount-without-tax.mjs`
 - Test: `test/rules/legal-mention-not-in-json.test.mjs`, `test/rules/document-discount-without-tax.test.mjs`
@@ -2789,7 +2791,7 @@ git commit -m "feat: check the scope of reverse charge in construction" -m "Co-A
 - Consumes: `readFacts` (Task 4); `linesWhere`, `hasReverseCharge`, `hasTaxedVat` (Task 4); `makeFinding`, `Rule` (Tasks 2 and 5); `SOURCES` (Task 2); `subcontractInvoice`, `line`, `general`, `reverseCharge` (test helpers).
 - Produces: `legalMentionNotInJson: Rule` (`needsFacts: true`), `documentDiscountWithoutTax: Rule` (`needsFacts: false`)
 
-- [ ] **Step 1: Write the failing test `test/rules/legal-mention-not-in-json.test.mjs`**
+- [x] **Step 1: Write the failing test `test/rules/legal-mention-not-in-json.test.mjs`**
 
 ```js
 // @ts-check
@@ -2824,12 +2826,17 @@ describe("legal-mention-not-in-json", () => {
     ]);
   });
 
-  test("says nothing when a note carries the mention, with or without accents", () => {
-    assert.deepEqual(
-      run(subcontractInvoice({ notes: [{ text: "Operación con Inversión del Sujeto Pasivo." }] })),
-      [],
-    );
-    assert.deepEqual(run(subcontractInvoice({ notes: [{ text: "Inversion del sujeto pasivo" }] })), []);
+  test("says nothing when any note carries the mention, however it is written", () => {
+    const mentions = [
+      "Operación con Inversión del Sujeto Pasivo.",
+      "Inversion del sujeto pasivo",
+      "Inversión del sujeto pasivo", // the accent as a separate mark, as Unicode NFD writes it
+      "Inversión del\nsujeto pasivo",
+    ];
+    for (const text of mentions) {
+      const notes = [{ text: "Obra en la calle Mayor, 1." }, { text }];
+      assert.deepEqual(run(subcontractInvoice({ notes })), [], text);
+    }
   });
 
   test("does not run without reverse charge", () => {
@@ -2838,7 +2845,7 @@ describe("legal-mention-not-in-json", () => {
 });
 ```
 
-- [ ] **Step 2: Write the failing test `test/rules/document-discount-without-tax.test.mjs`**
+- [x] **Step 2: Write the failing test `test/rules/document-discount-without-tax.test.mjs`**
 
 ```js
 // @ts-check
@@ -2854,18 +2861,19 @@ function run(invoice) {
 }
 
 const TAXED_LINES = [line("10000.00", general())];
-const DISCOUNT_WITH_TAX = { taxes: [{ cat: "VAT", rate: "general" }] };
+const DISCOUNT_WITH_VAT = { taxes: [{ cat: "VAT", rate: "general" }] };
+const DISCOUNT_WITH_IRPF = { taxes: [{ cat: "IRPF", percent: "1.0%" }] };
 
 describe("document-discount-without-tax", () => {
-  test("warns about invoice-level discounts that declare no tax", () => {
-    assert.deepEqual(run({ lines: TAXED_LINES, discounts: [DISCOUNT_WITH_TAX, {}] }), [
+  test("warns about invoice-level discounts that declare no VAT", () => {
+    assert.deepEqual(run({ lines: TAXED_LINES, discounts: [DISCOUNT_WITH_VAT, {}] }), [
       {
         code: "SCI-DISCOUNT-01",
         rule: "document-discount-without-tax",
         severity: "warn",
         paths: ["$.discounts[1]"],
         message:
-          "Invoice-level discounts that declare no tax are left out of the VAT base by GOBL, so VAT is charged on money the customer does not pay. Discounts granted at the time of the operation are not part of the base.",
+          "GOBL does not take an invoice-level discount off the VAT base unless the discount declares VAT, so VAT is charged on money the customer does not pay. The law leaves discounts granted at the time of the operation out of the base.",
         sources: [
           {
             title: "Ley 37/1992, art. 78.Tres.2º",
@@ -2874,10 +2882,17 @@ describe("document-discount-without-tax", () => {
         ],
       },
     ]);
+    // A discount that declares only IRPF lowers the IRPF base and leaves the VAT base as it was.
+    assert.deepEqual(
+      run({ lines: TAXED_LINES, discounts: [DISCOUNT_WITH_IRPF] }).map((finding) => finding.paths),
+      [["$.discounts[0]"]],
+    );
   });
 
-  test("says nothing when every discount declares its tax, or there are no discounts", () => {
-    assert.deepEqual(run({ lines: TAXED_LINES, discounts: [DISCOUNT_WITH_TAX] }), []);
+  test("says nothing when every discount declares its VAT, or there are no discounts", () => {
+    assert.deepEqual(run({ lines: TAXED_LINES, discounts: [DISCOUNT_WITH_VAT] }), []);
+    const withVatAndIrpf = { taxes: [...DISCOUNT_WITH_VAT.taxes, ...DISCOUNT_WITH_IRPF.taxes] };
+    assert.deepEqual(run({ lines: TAXED_LINES, discounts: [withVatAndIrpf] }), []);
     assert.deepEqual(run({ lines: TAXED_LINES }), []);
   });
 
@@ -2891,12 +2906,12 @@ describe("document-discount-without-tax", () => {
 });
 ```
 
-- [ ] **Step 3: Run the tests and watch them fail**
+- [x] **Step 3: Run the tests and watch them fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for both rule files.
 
-- [ ] **Step 4: Implement `src/rules/legal-mention-not-in-json.mjs`**
+- [x] **Step 4: Implement `src/rules/legal-mention-not-in-json.mjs`**
 
 ```js
 // @ts-check
@@ -2915,17 +2930,24 @@ const INFO = {
   sources: [SOURCES.reverseChargeMention],
 };
 
-const MENTIONS = ["inversión del sujeto pasivo", "inversion del sujeto pasivo"];
+const MENTION = "inversion del sujeto pasivo";
+
+/**
+ * Lowercase, without accents and with single spaces, so "Inversión del\nSujeto Pasivo" matches
+ * however its accents are encoded.
+ * @param {string} text
+ * @returns {string}
+ */
+function plain(text) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").toLowerCase();
+}
 
 /**
  * @param {InvoiceView} invoice
  * @returns {boolean} whether a note carries the reverse-charge mention
  */
 function carriesMention(invoice) {
-  return (invoice.notes ?? []).some((note) => {
-    const text = note.text.toLowerCase();
-    return MENTIONS.some((mention) => text.includes(mention));
-  });
+  return (invoice.notes ?? []).some((note) => plain(note.text).includes(MENTION));
 }
 
 /**
@@ -2948,7 +2970,7 @@ function run(invoice) {
 export const legalMentionNotInJson = { ...INFO, needsFacts: true, run };
 ```
 
-- [ ] **Step 5: Implement `src/rules/document-discount-without-tax.mjs`**
+- [x] **Step 5: Implement `src/rules/document-discount-without-tax.mjs`**
 
 ```js
 // @ts-check
@@ -2968,9 +2990,11 @@ const INFO = {
 };
 
 /**
- * GOBL only takes an invoice-level discount out of the VAT base when the discount declares
- * its tax (verified on 16 Sep 2026: 10000.00 at 21% with a 5% discount gives 2100.00 of VAT
- * without `taxes` and 1995.00 with them). Art. 78.Tres.2º leaves such discounts out of the base.
+ * GOBL takes an invoice-level discount off the base of each tax the discount declares, and only
+ * those. Checked with `gobl build` on core v0.505.0: 10000.00 at 21% with a 5% discount gives
+ * 2100.00 of VAT with no `taxes` (16 Sep 2026), 1995.00 with VAT, and 2100.00 again with IRPF
+ * only (17 Sep 2026). Art. 78.Tres.2º leaves discounts granted at the time of the operation out
+ * of the base.
  * @param {InvoiceView} invoice
  * @returns {Finding[]}
  */
@@ -2981,7 +3005,7 @@ function run(invoice) {
   /** @type {string[]} */
   const paths = [];
   for (const [index, discount] of (invoice.discounts ?? []).entries()) {
-    if ((discount.taxes ?? []).length === 0) {
+    if (!(discount.taxes ?? []).some((tax) => tax.cat === "VAT")) {
       paths.push(`$.discounts[${index}]`);
     }
   }
@@ -2989,7 +3013,7 @@ function run(invoice) {
     return [];
   }
   const message =
-    "Invoice-level discounts that declare no tax are left out of the VAT base by GOBL, so VAT is charged on money the customer does not pay. Discounts granted at the time of the operation are not part of the base.";
+    "GOBL does not take an invoice-level discount off the VAT base unless the discount declares VAT, so VAT is charged on money the customer does not pay. The law leaves discounts granted at the time of the operation out of the base.";
   return [makeFinding(INFO, "warn", paths, message)];
 }
 
@@ -2997,20 +3021,20 @@ function run(invoice) {
 export const documentDiscountWithoutTax = { ...INFO, needsFacts: false, run };
 ```
 
-- [ ] **Step 6: Run the tests and watch them pass**
+- [x] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 73`, `# fail 0`.
 
-- [ ] **Step 7: Run the fast gates**
+- [x] **Step 7: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
-git add src/rules/legal-mention-not-in-json.mjs src/rules/document-discount-without-tax.mjs test/rules/legal-mention-not-in-json.test.mjs test/rules/document-discount-without-tax.test.mjs
+git add src/rules/legal-mention-not-in-json.mjs src/rules/document-discount-without-tax.mjs test/rules/legal-mention-not-in-json.test.mjs test/rules/document-discount-without-tax.test.mjs src/facts.mjs docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md docs/superpowers/plans/2026-09-16-spanish-construction-invoices.md
 git commit -m "feat: remind about the reverse-charge mention and flag untaxed discounts" -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
 
