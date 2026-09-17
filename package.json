@@ -15,12 +15,16 @@
     "typecheck": "tsc -p jsconfig.json",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "verify": "npm run lint && npm run typecheck && npm run test:node22 && npm run test:node24"
+    "verify": "npm run lint && npm run typecheck && npm run test:node22 && npm run test:node24",
+    "check": "node bin/check.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
     "@invopop/gobl": "0.505.1",
     "@types/node": "^22.20.3",
     "typescript": "7.0.2"
+  },
+  "bin": {
+    "sci-check": "bin/check.mjs"
   }
 }

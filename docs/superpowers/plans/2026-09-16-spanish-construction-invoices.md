@@ -19,7 +19,7 @@
 - Money never touches floating point: amounts go through `src/money.mjs` as `BigInt` units. "Does not exceed 40%" means exactly 40.00% is allowed.
 - A finding is `{ code, rule, severity, paths, message, sources }`. `severity` is `"warn"` or `"unknown"`. Codes start with `SCI-`. Paths are relative to the invoice, for example `$.lines[1].item.meta.materials-cost`.
 - Fact keys and values are exactly the ones in the spec tables; `construction-operation` defaults to `main`.
-- The checker never throws on a document, never rewrites one, and never assumes a missing fact.
+- The checker never throws on a document with the shape of a built GOBL invoice, never rewrites one, and never assumes a missing fact. The command checks that shape first and exits with 2 when a document lacks it (decided in Task 11).
 - CLI exit codes: `0` for no findings or only `unknown`; `1` for any `warn`; `2` for a usage or read error. (Exit code 2 is added by this plan: the spec does not cover bad input to the CLI.)
 - VAT rate keys in case files: `general` (21%) and `reduced` (10%). GOBL turns `standard` into `general` (verified), so the canonical key is used.
 - Every case invoice has a fixed `uuid`. With fixed UUIDs, `build` and `correct` are deterministic (verified on 16 Sep 2026).
@@ -28,7 +28,7 @@
 - Generated JSON is `JSON.stringify(value, null, 2) + "\n"`. Biome ignores `built.json` and `cases/manifest.json`.
 - Line endings are LF (`.gitattributes`).
 - Code, comments, messages and README are in English; the README in plain B2 English, passed through the `humanizer` skill.
-- On this machine, create and edit files with the file tools, not Bash heredocs: heredocs have dropped backslashes, and the regexes in this plan contain them.
+- On this machine, create and edit files with the file tools, not Bash heredocs: heredocs have dropped backslashes, and the regexes in this plan contain them. Every tool call also turns a `\u` escape followed by four hex digits into the character itself (checked on 17 Sep 2026: a byte order mark ended up invisible inside a regex), while `\n`, `\.` and the rest arrive intact. Write such characters as `String.fromCharCode(...)`.
 - Commits are local, on `main`, never pushed. Every commit message ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
 - Test counts: `npm test` on Node 24 prints the summary as `ℹ tests N`; the Node 22 run inside `verify` prints `# tests N`. The expected counts in this plan apply to both.
 - Every legal source links to the article it cites, not to the top of the law: `https://www.boe.es/buscar/act.php?id=<BOE id>#a<article>`, for example `#a91` for "Ley 37/1992, art. 91.Uno.2.10º". Asked by Jakub on 16 Sep 2026, so that a reader lands on the article the finding applies. Each anchor was checked to open "Artículo N." in the BOE page. The code blocks of Tasks 2, 3 and 5 still show the old links: the change came after they were committed.
@@ -59,6 +59,7 @@
 | `src/engine.mjs` | GOBL CLI or public API adapter |
 | `src/cases.mjs` | Build one case folder with an engine |
 | `src/cli.mjs` | The command logic: read the file, check it, choose the exit code |
+| `src/invoice-shape.mjs` | Say where a document stops having the shape of a built GOBL invoice, so the command can turn it away (added in Task 11) |
 | `bin/check.mjs` | The `sci-check` command, a thin wrapper around `src/cli.mjs` |
 | `scripts/build-cases.mjs` | Regenerate every `built.json` and `cases/manifest.json` |
 | `cases/<case>/` | `invoice.json`, optional `correction.json`, `built.json`, `findings.json`, `notes.md` |
@@ -3304,6 +3305,8 @@ Follow "Quality checkpoints" for Tasks 5 to 10. Look in particular at the eight 
 
 > **Before starting (noted on 17 Sep 2026).** `main` below only checks `$schema`, and the global constraints say the checker never throws on a document. A file with the invoice `$schema` but not GOBL's shape still makes `check` throw: `readFacts` reads `line.item.meta` without checking `item`, and the mention rule reads `note.text`. Decide with a failing test first: a clear exit code 2 from `main` ("does not look like a built GOBL invoice"), or reads that tolerate the missing parts.
 
+> **Changed while executing (17 Sep 2026).** Decided: exit code 2 from the command. Checked first: 13 of 17 hand-made shapes (a line without `item`, a `null` note, `lines` as an object...) made `check` throw a `TypeError`. Tolerant reads would have been spread over five modules and would have let such a file through as "0 warnings" with exit code 0, and a `try`/`catch` in `main` would have blamed the input for a bug in a rule. So `src/invoice-shape.mjs` exports `shapeProblem(document)`: the first place where the document stops having the shape the checker walks through (the objects and lists it opens, and the note text it reads), such as "$.lines[0].item should be an object", or null. `main` exits with 2 and names that place. A fuzz of 50,000 random documents found none that passed `shapeProblem` and still made `check` throw (a one-off check, not committed). Three more changes, each with its test: `--help` prints the usage and a short description, with exit code 0; an unknown option prints the usage, with exit code 2 (before, `sci-check --jsno` tried to read a file called `--jsno`); and the command reads files with a byte order mark, in UTF-8 or UTF-16, because Windows PowerShell 5.1 on this machine saves `gobl build invoice.json > built.json` as UTF-8 with a BOM, which `JSON.parse` rejects (checked with a real `gobl build`). Nine tests instead of five, so 90 from here, and every later count is four higher. Twenty-three mutations of the new code, all caught. The code blocks below show the plan before execution; the committed files are the reference.
+
 **Files:**
 - Create: `src/cli.mjs`, `bin/check.mjs`
 - Modify: `package.json` (add `bin` and the `check` script)
@@ -3313,7 +3316,7 @@ Follow "Quality checkpoints" for Tasks 5 to 10. Look in particular at the eight 
 - Consumes: `check` (Task 10), `formatReport` (Task 10), `loadDefinitions` (Task 3).
 - Produces: `main(args: string[]): { code: number, out: string, err: string }` in `src/cli.mjs`; the `sci-check` bin.
 
-- [ ] **Step 1: Write the failing test `test/cli.test.mjs`**
+- [x] **Step 1: Write the failing test `test/cli.test.mjs`**
 
 ```js
 // @ts-check
@@ -3390,12 +3393,12 @@ describe("main", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and watch it fail**
+- [x] **Step 2: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/cli.mjs`.
 
-- [ ] **Step 3: Implement `src/cli.mjs`**
+- [x] **Step 3: Implement `src/cli.mjs`**
 
 ```js
 // @ts-check
@@ -3447,7 +3450,7 @@ export function main(args) {
 }
 ```
 
-- [ ] **Step 4: Implement `bin/check.mjs`**
+- [x] **Step 4: Implement `bin/check.mjs`**
 
 ```js
 #!/usr/bin/env node
@@ -3460,7 +3463,7 @@ process.stderr.write(result.err);
 process.exitCode = result.code;
 ```
 
-- [ ] **Step 5: Register the command in `package.json`**
+- [x] **Step 5: Register the command in `package.json`**
 
 Run:
 ```bash
@@ -3469,12 +3472,12 @@ npm pkg set scripts.check="node bin/check.mjs"
 ```
 Expected: `package.json` now has `"bin": { "sci-check": "bin/check.mjs" }` and a `check` script.
 
-- [ ] **Step 6: Run the tests and watch them pass**
+- [x] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 86`, `# fail 0`.
+Expected: PASS, `# tests 90`, `# fail 0`.
 
-- [ ] **Step 7: Try it by hand, as a user would**
+- [x] **Step 7: Try it by hand, as a user would**
 
 Run:
 ```bash
@@ -3482,12 +3485,12 @@ npm run check -- package.json
 ```
 Expected: exit code 2 and `package.json is not a GOBL invoice: its $schema is not https://gobl.org/draft-0/bill/invoice`. The message must make sense to someone who has never read the code; if it does not, fix the wording and the test together.
 
-- [ ] **Step 8: Run the fast gates**
+- [x] **Step 8: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src/cli.mjs bin/check.mjs package.json test/cli.test.mjs
@@ -3839,7 +3842,7 @@ export async function createEngine({
 - [ ] **Step 4: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 91`, `# fail 0`.
+Expected: PASS, `# tests 95`, `# fail 0`.
 
 - [ ] **Step 5: Check the adapter against the real CLI, once, by hand**
 
@@ -4071,7 +4074,7 @@ Expected: `package.json` has a `build:cases` script.
 - [ ] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 94`, `# fail 0`.
+Expected: PASS, `# tests 98`, `# fail 0`.
 
 - [ ] **Step 7: Run the fast gates**
 
@@ -4705,7 +4708,7 @@ Maintenance work for a business: 10,000.00 at 21%, with a 5% discount agreed on 
 - [ ] **Step 15: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 103`, `# fail 0`.
+Expected: PASS, `# tests 107`, `# fail 0`.
 
 - [ ] **Step 16: Use the command on a case, as a reader of the README would**
 
@@ -4911,8 +4914,8 @@ Expected: four `ok` lines. The loop does not see the Código Civil link in the c
 - [ ] **Step 8: Bring the spec up to date with what was built**
 
 Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`:
-- In **Components**, add rows for `src/sources.mjs` (the legal sources), `src/definitions.mjs` (loads and validates `facts.json`), `src/claims.mjs` (what an invoice claims), `src/materials-share.mjs` (the materials share of the operation), `src/format.mjs` (the text report), `src/cases.mjs` (builds one case) and `src/cli.mjs` (the command logic behind `bin/check.mjs`), and describe `src/engine.mjs` as refusing a CLI older than core v0.505.0.
-- In **Error handling**, change the exit codes line to: "Exit codes: 0 when there are no findings, only `unknown` findings, or only the notice; 1 when there is any `warn`; 2 when the command cannot read the file or it is not a GOBL invoice."
+- In **Components**, add rows for `src/sources.mjs` (the legal sources), `src/definitions.mjs` (loads and validates `facts.json`), `src/claims.mjs` (what an invoice claims), `src/materials-share.mjs` (the materials share of the operation), `src/format.mjs` (the text report), `src/cases.mjs` (builds one case), `src/cli.mjs` (the command logic behind `bin/check.mjs`) and `src/invoice-shape.mjs` (turns away a document without the shape of a built GOBL invoice), and describe `src/engine.mjs` as refusing a CLI older than core v0.505.0.
+- In **Error handling**, change the exit codes line to: "Exit codes: 0 when there are no findings, only `unknown` findings, or only the notice; 1 when there is any `warn`; 2 when the command cannot read the file, the file is not a GOBL invoice, or the invoice lacks the shape of a built one (the message names the first part that does). The command reads UTF-8 with or without a byte order mark, and UTF-16 with one, as Windows PowerShell 5.1 saves redirected output."
 - In **When rules run**, add: "`SCI-REDUCED-RATE-01` does not run on credit or debit notes: they adjust part of an operation, and the 40% applies to the whole operation."
 - In **Repository layout**, add `src/cli.mjs`, `test/` and `test-helpers/`.
 - Replace **Open questions for the plan** item 1 with: "Resolved on 16 Sep 2026: neither `gobl.verifactu` (15 source files) nor `gobl.html` (79 source files and its Spanish translations) writes the reverse-charge mention, so `legal-mention-not-in-json` stays a reminder."
@@ -4920,7 +4923,7 @@ Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`
 - [ ] **Step 9: Run every gate**
 
 Run: `npm run format`, then `npm run verify`.
-Expected: no lint or type errors, `pass 103` and `fail 0` on Node 22 and on Node 24.
+Expected: no lint or type errors, `pass 107` and `fail 0` on Node 22 and on Node 24.
 
 - [ ] **Step 10: Commit**
 
@@ -4950,7 +4953,7 @@ npm run verify
 npm run build:cases
 git diff --exit-code -- cases
 ```
-Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 103`; `build:cases` prints the seven cases with core v0.505.0; no diff.
+Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 107`; `build:cases` prints the seven cases with core v0.505.0; no diff.
 
 - [ ] **Step 3: Run the command on every case and compare with the expected exit codes**
 
