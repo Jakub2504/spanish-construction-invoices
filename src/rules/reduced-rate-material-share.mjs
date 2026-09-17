@@ -53,12 +53,9 @@ function run(invoice, facts) {
   if (!exceedsPercent(share.materialsCost, share.base, 40n)) {
     return [];
   }
-  const paths = facts.lines
-    .filter((line) => line.operation === "main" && line.cost === "materials")
-    .map((line) => `$.lines[${line.index}].item.meta.materials-cost`);
   const percent = formatPercent(share.materialsCost, share.base);
   const message = `Materials cost ${percent} of the operation's base. The reduced rate for a renovation allows 40% at most.`;
-  return [makeFinding(INFO, "warn", paths, message)];
+  return [makeFinding(INFO, "warn", share.paths, message)];
 }
 
 /** @type {import("../findings.mjs").Rule} */

@@ -135,3 +135,24 @@ export function requireFacts(facts, keys) {
   }
   return paths.length === 0 ? { ok: true, values } : { ok: false, paths, reasons };
 }
+
+/**
+ * A path and a reason for each valid invoice-level fact whose value `flags` lists.
+ * @param {Facts} facts
+ * @param {Record<string, Record<string, string>>} flags for each key, the values to flag and why
+ * @returns {{ paths: string[], reasons: string[] }}
+ */
+export function flagFacts(facts, flags) {
+  /** @type {string[]} */
+  const paths = [];
+  /** @type {string[]} */
+  const reasons = [];
+  for (const [key, reasonByValue] of Object.entries(flags)) {
+    const value = facts.values.get(key);
+    if (value !== undefined && Object.hasOwn(reasonByValue, value)) {
+      paths.push(`$.meta.${key}`);
+      reasons.push(reasonByValue[value]);
+    }
+  }
+  return { paths, reasons };
+}

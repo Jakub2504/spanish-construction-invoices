@@ -12,12 +12,13 @@ import {
 } from "../test-helpers/invoice.mjs";
 
 describe("materialsShare", () => {
-  test("adds up the base and the declared materials cost of the operation", () => {
+  test("adds up the base and the declared materials cost of the operation, and says where the cost is", () => {
     const invoice = renovationInvoice();
     assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
       status: "known",
       base: { units: 1000000n, scale: 2 },
       materialsCost: { units: 320000n, scale: 2 },
+      paths: ["$.lines[1].item.meta.materials-cost"],
     });
   });
 
@@ -47,6 +48,7 @@ describe("materialsShare", () => {
       status: "known",
       base: { units: 100000n, scale: 2 },
       materialsCost: { units: 0n, scale: 0 },
+      paths: [],
     });
   });
 
@@ -59,17 +61,21 @@ describe("materialsShare", () => {
     });
   });
 
-  test("without the materials cost, reports what the materials were invoiced at", () => {
+  test("without a materials cost, points at the lines that lack it and reports what the materials were invoiced at", () => {
     const invoice = renovationInvoice({
       lines: [
         line("5000.00", reduced(), { "construction-cost": "labour" }),
-        line("5000.00", reduced(), { "construction-cost": "materials" }),
+        line("3000.00", reduced(), {
+          "construction-cost": "materials",
+          "materials-cost": "2000.00",
+        }),
+        line("2000.00", reduced(), { "construction-cost": "materials" }),
       ],
     });
     assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
       status: "unknown",
       why: "missing-cost",
-      paths: ["$.lines[1].item.meta.materials-cost"],
+      paths: ["$.lines[2].item.meta.materials-cost"],
       base: { units: 1000000n, scale: 2 },
       invoicedMaterials: { units: 500000n, scale: 2 },
     });

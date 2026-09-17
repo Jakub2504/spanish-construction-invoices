@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { readFacts } from "../../src/facts.mjs";
 import { reducedRateDwellingAge as rule } from "../../src/rules/reduced-rate-dwelling-age.mjs";
-import { DEFINITIONS, general, line, renovationWith } from "../../test-helpers/invoice.mjs";
+import { atGeneralRate, DEFINITIONS, renovationWith } from "../../test-helpers/invoice.mjs";
 
 /**
  * Runs the rule on a qualifying renovation with some facts changed or left out.
@@ -75,10 +75,7 @@ describe("reduced-rate-dwelling-age", () => {
       run({ "construction-work": "construction", "dwelling-finished": "2026-01-01" }),
       [],
     );
-    const generalRate = {
-      ...renovationWith({ "dwelling-finished": "2026-01-01" }),
-      lines: [line("10000.00", general(), { "construction-cost": "labour" })],
-    };
+    const generalRate = atGeneralRate(renovationWith({ "dwelling-finished": "2026-01-01" }));
     assert.deepEqual(rule.run(generalRate, readFacts(generalRate, DEFINITIONS)), []);
   });
 });

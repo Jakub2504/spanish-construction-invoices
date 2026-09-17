@@ -1,5 +1,6 @@
 // @ts-check
-import { hasReverseCharge, linesWhere } from "../claims.mjs";
+import { anyLine, hasReverseCharge } from "../claims.mjs";
+import { flagFacts } from "../facts.mjs";
 import { makeFinding } from "../findings.mjs";
 import { SOURCES } from "../sources.mjs";
 
@@ -15,14 +16,19 @@ const INFO = {
   sources: [SOURCES.reverseChargeConstruction],
 };
 
-const WORK_OUT_OF_SCOPE = {
-  renovation: "the work is declared as a renovation",
-  other: "the work is declared as neither urbanisation, construction nor rehabilitation",
-};
-
-const CUSTOMER_NOT_A_BUSINESS = {
-  "private-individual": "the customer is a private individual",
-  "community-of-owners": "the customer is a community of owners",
+/** The declared values that leave an invoice outside reverse charge in construction, and why. */
+const OUT_OF_SCOPE = {
+  "construction-work": {
+    renovation: "the work is declared as a renovation",
+    other: "the work is declared as neither urbanisation, construction nor rehabilitation",
+  },
+  "customer-kind": {
+    "private-individual": "the customer is a private individual",
+    "community-of-owners": "the customer is a community of owners",
+  },
+  "customer-role": {
+    other: "the customer is not the developer, the main contractor or a subcontractor",
+  },
 };
 
 /**
@@ -37,32 +43,15 @@ const CUSTOMER_NOT_A_BUSINESS = {
  * @returns {Finding[]}
  */
 function run(invoice, facts) {
-  if (linesWhere(invoice, hasReverseCharge).length === 0) {
+  if (!anyLine(invoice, hasReverseCharge)) {
     return [];
   }
-  /** @type {string[]} */
-  const paths = [];
-  /** @type {string[]} */
-  const problems = [];
-  const work = facts.values.get("construction-work");
-  if (work === "renovation" || work === "other") {
-    paths.push("$.meta.construction-work");
-    problems.push(WORK_OUT_OF_SCOPE[work]);
-  }
-  const kind = facts.values.get("customer-kind");
-  if (kind === "private-individual" || kind === "community-of-owners") {
-    paths.push("$.meta.customer-kind");
-    problems.push(CUSTOMER_NOT_A_BUSINESS[kind]);
-  }
-  if (facts.values.get("customer-role") === "other") {
-    paths.push("$.meta.customer-role");
-    problems.push("the customer is not the developer, the main contractor or a subcontractor");
-  }
-  if (problems.length === 0) {
+  const flagged = flagFacts(facts, OUT_OF_SCOPE);
+  if (flagged.paths.length === 0) {
     return [];
   }
-  const message = `Reverse charge in construction covers urbanisation, construction and rehabilitation work invoiced to a business acting as the developer, the main contractor or a subcontractor. Here: ${problems.join("; ")}.`;
-  return [makeFinding(INFO, "warn", paths, message)];
+  const message = `Reverse charge in construction covers urbanisation, construction and rehabilitation work invoiced to a business acting as the developer, the main contractor or a subcontractor. Here: ${flagged.reasons.join("; ")}.`;
+  return [makeFinding(INFO, "warn", flagged.paths, message)];
 }
 
 /** @type {import("../findings.mjs").Rule} */

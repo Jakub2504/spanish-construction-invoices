@@ -1,5 +1,5 @@
 // @ts-check
-import { hasTaxedVat, linesWhere } from "../claims.mjs";
+import { anyLine, hasTaxedVat } from "../claims.mjs";
 import { makeFinding } from "../findings.mjs";
 import { SOURCES } from "../sources.mjs";
 
@@ -24,7 +24,7 @@ const INFO = {
  * @returns {Finding[]}
  */
 function run(invoice) {
-  if (linesWhere(invoice, hasTaxedVat).length === 0) {
+  if (!anyLine(invoice, hasTaxedVat)) {
     return [];
   }
   /** @type {string[]} */

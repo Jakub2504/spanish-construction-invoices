@@ -9,14 +9,24 @@ import { parseDecimal, sumDecimals } from "./money.mjs";
  */
 
 /**
- * @typedef {{ status: "known", base: Decimal, materialsCost: Decimal }} ShareKnown
+ * @typedef {{ status: "known", base: Decimal, materialsCost: Decimal, paths: string[] }} ShareKnown
  * @typedef {{ status: "unknown", why: "missing-cost", paths: string[], base: Decimal, invoicedMaterials: Decimal }} ShareWithoutCost
  * @typedef {{ status: "unknown", why: "adjustments" | "unlabelled" | "unreadable-total" | "no-base", paths: string[] }} ShareUnreadable
  * @typedef {ShareKnown | ShareWithoutCost | ShareUnreadable} Share
  */
 
 /**
+ * @param {{ line: LineFacts }[]} entries
+ * @returns {string[]} where each line declares its materials-cost
+ */
+function costPaths(entries) {
+  return entries.map((entry) => `$.lines[${entry.line.index}].item.meta.materials-cost`);
+}
+
+/**
  * The base and the materials cost of the construction operation (`main`), or why they cannot be known.
+ * `paths` points at the facts behind the answer: where the materials cost is declared when it is
+ * known, and what stops the calculation when it is not.
  * @param {InvoiceView} invoice
  * @param {Facts} facts
  * @returns {Share}
@@ -65,12 +75,10 @@ export function materialsShare(invoice, facts) {
     return {
       status: "unknown",
       why: "missing-cost",
-      paths: materials
-        .filter((entry) => entry.line.materialsCost === undefined)
-        .map((entry) => `$.lines[${entry.line.index}].item.meta.materials-cost`),
+      paths: costPaths(materials.filter((entry) => entry.line.materialsCost === undefined)),
       base,
       invoicedMaterials: sumDecimals(materials.map((entry) => entry.total)),
     };
   }
-  return { status: "known", base, materialsCost: sumDecimals(costs) };
+  return { status: "known", base, materialsCost: sumDecimals(costs), paths: costPaths(materials) };
 }

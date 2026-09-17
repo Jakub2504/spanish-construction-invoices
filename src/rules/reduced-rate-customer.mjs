@@ -1,6 +1,6 @@
 // @ts-check
 import { claimsRenovationReducedRate } from "../claims.mjs";
-import { requireFacts } from "../facts.mjs";
+import { flagFacts, requireFacts } from "../facts.mjs";
 import { makeFinding } from "../findings.mjs";
 import { SOURCES } from "../sources.mjs";
 
@@ -14,6 +14,15 @@ const INFO = {
   code: "SCI-REDUCED-RATE-03",
   id: "reduced-rate-customer",
   sources: [SOURCES.reducedRateRenovation],
+};
+
+/**
+ * The declared values that rule out the reduced rate for a customer who is not a community of
+ * owners, and why.
+ */
+const NOT_ELIGIBLE = {
+  "customer-kind": { business: "the customer is declared as a business" },
+  "dwelling-use": { other: "the dwelling is not declared as in private use" },
 };
 
 /**
@@ -45,21 +54,10 @@ function run(invoice, facts) {
   if (kind === "community-of-owners") {
     return [];
   }
-  /** @type {string[]} */
-  const paths = [];
-  /** @type {string[]} */
-  const problems = [];
-  if (kind === "business") {
-    paths.push("$.meta.customer-kind");
-    problems.push("the customer is declared as a business");
-  }
-  if (facts.values.get("dwelling-use") === "other") {
-    paths.push("$.meta.dwelling-use");
-    problems.push("the dwelling is not declared as in private use");
-  }
-  if (problems.length > 0) {
-    const message = `The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately, or a community of owners. Here: ${problems.join("; ")}.`;
-    return [makeFinding(INFO, "warn", paths, message)];
+  const flagged = flagFacts(facts, NOT_ELIGIBLE);
+  if (flagged.paths.length > 0) {
+    const message = `The reduced rate for a renovation needs an individual, not acting as a business, who uses the dwelling privately, or a community of owners. Here: ${flagged.reasons.join("; ")}.`;
+    return [makeFinding(INFO, "warn", flagged.paths, message)];
   }
   const use = requireFacts(facts, ["dwelling-use"]);
   return use.ok ? [] : [cannotCheck(use)];

@@ -1,5 +1,5 @@
 // @ts-check
-import { hasReverseCharge, linesWhere } from "../claims.mjs";
+import { anyLine, hasReverseCharge } from "../claims.mjs";
 import { makeFinding } from "../findings.mjs";
 import { SOURCES } from "../sources.mjs";
 
@@ -42,7 +42,7 @@ function carriesMention(invoice) {
  * @returns {Finding[]}
  */
 function run(invoice) {
-  if (linesWhere(invoice, hasReverseCharge).length === 0 || carriesMention(invoice)) {
+  if (!anyLine(invoice, hasReverseCharge) || carriesMention(invoice)) {
     return [];
   }
   const message =

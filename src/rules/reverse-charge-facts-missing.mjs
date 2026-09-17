@@ -1,5 +1,5 @@
 // @ts-check
-import { hasReverseCharge, linesWhere } from "../claims.mjs";
+import { anyLine, hasReverseCharge } from "../claims.mjs";
 import { requireFacts } from "../facts.mjs";
 import { makeFinding } from "../findings.mjs";
 import { SOURCES } from "../sources.mjs";
@@ -25,7 +25,7 @@ const INFO = {
  * @returns {Finding[]}
  */
 function run(invoice, facts) {
-  if (linesWhere(invoice, hasReverseCharge).length === 0) {
+  if (!anyLine(invoice, hasReverseCharge)) {
     return [];
   }
   const keys =

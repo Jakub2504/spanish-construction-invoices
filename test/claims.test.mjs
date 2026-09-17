@@ -2,11 +2,11 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
+  anyLine,
   claimsRenovationReducedRate,
   hasReducedVat,
   hasReverseCharge,
   hasTaxedVat,
-  linesWhere,
 } from "../src/claims.mjs";
 import { readFacts } from "../src/facts.mjs";
 import {
@@ -37,15 +37,15 @@ describe("line claims", () => {
     );
   });
 
-  test("linesWhere returns the positions of the matching lines", () => {
-    const invoice = {
-      lines: [
-        line("1.00", general()),
-        line("1.00", reverseCharge()),
-        line("1.00", reverseCharge()),
-      ],
-    };
-    assert.deepEqual(linesWhere(invoice, hasReverseCharge), [1, 2]);
+  test("anyLine tells whether any line passes the test, which also gets the line's position", () => {
+    const invoice = { lines: [line("1.00", general()), line("1.00", reverseCharge())] };
+    assert.equal(anyLine(invoice, hasReverseCharge), true);
+    assert.equal(anyLine(invoice, hasReducedVat), false);
+    assert.equal(anyLine({}, hasReverseCharge), false);
+    assert.equal(
+      anyLine(invoice, (_line, index) => index === 1),
+      true,
+    );
   });
 });
 

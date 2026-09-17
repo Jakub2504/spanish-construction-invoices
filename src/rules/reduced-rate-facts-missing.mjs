@@ -1,5 +1,5 @@
 // @ts-check
-import { hasReducedVat, linesWhere } from "../claims.mjs";
+import { anyLine, hasReducedVat } from "../claims.mjs";
 import { requireFacts } from "../facts.mjs";
 import { makeFinding } from "../findings.mjs";
 import { SOURCES } from "../sources.mjs";
@@ -24,7 +24,7 @@ const INFO = {
  * @returns {Finding[]}
  */
 function run(invoice, facts) {
-  if (linesWhere(invoice, hasReducedVat).length === 0) {
+  if (!anyLine(invoice, hasReducedVat)) {
     return [];
   }
   const work = requireFacts(facts, ["construction-work"]);

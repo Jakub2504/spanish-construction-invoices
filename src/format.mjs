@@ -2,7 +2,10 @@
 
 /** @typedef {import("./check.mjs").Report} Report */
 
-const INDENT = " ".repeat(11);
+/** The labels "note", "warn" and "unknown" are padded to this width. */
+const LABEL_WIDTH = 8;
+/** Details line up under the text that follows a label. */
+const INDENT = " ".repeat(2 + LABEL_WIDTH + 1);
 
 /**
  * The report as plain text for a terminal.
@@ -13,10 +16,10 @@ const INDENT = " ".repeat(11);
 export function formatReport(name, report) {
   const lines = [name];
   if (report.notice) {
-    lines.push(`  ${"note".padEnd(8)} ${report.notice}`);
+    lines.push(`  ${"note".padEnd(LABEL_WIDTH)} ${report.notice}`);
   }
   for (const finding of report.findings) {
-    lines.push(`  ${finding.severity.padEnd(8)} ${finding.code}  ${finding.rule}`);
+    lines.push(`  ${finding.severity.padEnd(LABEL_WIDTH)} ${finding.code}  ${finding.rule}`);
     lines.push(`${INDENT}${finding.message}`);
     if (finding.paths.length > 0) {
       lines.push(`${INDENT}at ${finding.paths.join(", ")}`);

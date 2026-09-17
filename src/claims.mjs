@@ -41,20 +41,13 @@ export function hasReverseCharge(line) {
 }
 
 /**
- * The positions of the lines that pass `test`.
+ * Whether any line of the invoice passes `test`.
  * @param {InvoiceView} invoice
- * @param {(line: LineView) => boolean} test
- * @returns {number[]}
+ * @param {(line: LineView, index: number) => boolean} test
+ * @returns {boolean}
  */
-export function linesWhere(invoice, test) {
-  /** @type {number[]} */
-  const indexes = [];
-  for (const [index, line] of (invoice.lines ?? []).entries()) {
-    if (test(line)) {
-      indexes.push(index);
-    }
-  }
-  return indexes;
+export function anyLine(invoice, test) {
+  return (invoice.lines ?? []).some(test);
 }
 
 /**
@@ -68,7 +61,8 @@ export function claimsRenovationReducedRate(invoice, facts) {
   if (facts.values.get("construction-work") !== "renovation") {
     return false;
   }
-  return linesWhere(invoice, hasReducedVat).some(
-    (index) => facts.lines[index]?.operation === "main",
+  return anyLine(
+    invoice,
+    (line, index) => hasReducedVat(line) && facts.lines[index]?.operation === "main",
   );
 }

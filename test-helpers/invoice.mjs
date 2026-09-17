@@ -75,6 +75,19 @@ export function renovationWith(changes, leaveOut = []) {
   return renovationInvoice({ meta });
 }
 
+/**
+ * The same invoice with every line at 21%, to show that a reduced-rate rule stays silent on an
+ * invoice it would otherwise report.
+ * @param {InvoiceView} invoice
+ * @returns {InvoiceView}
+ */
+export function atGeneralRate(invoice) {
+  return {
+    ...invoice,
+    lines: (invoice.lines ?? []).map((each) => ({ ...each, taxes: general() })),
+  };
+}
+
 /** @returns {Record<string, string>} the facts of a subcontractor working for the main contractor of a new building */
 export function subcontractFacts() {
   return {

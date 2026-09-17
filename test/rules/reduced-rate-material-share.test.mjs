@@ -4,8 +4,8 @@ import { describe, test } from "node:test";
 import { readFacts } from "../../src/facts.mjs";
 import { reducedRateMaterialShare as rule } from "../../src/rules/reduced-rate-material-share.mjs";
 import {
+  atGeneralRate,
   DEFINITIONS,
-  general,
   line,
   reduced,
   renovationInvoice,
@@ -107,10 +107,11 @@ describe("reduced-rate-material-share", () => {
   });
 
   test("does not run without a renovation at the reduced rate, or on credit and debit notes", () => {
-    const generalRate = renovationInvoice({
-      lines: [line("100.00", general(), { "construction-cost": "labour" })],
+    const tooMuchMaterial = halfMaterials({
+      "construction-cost": "materials",
+      "materials-cost": "4600.00",
     });
-    assert.deepEqual(run(generalRate), []);
+    assert.deepEqual(run(atGeneralRate(tooMuchMaterial)), []);
     const creditNote = {
       ...halfMaterials({ "construction-cost": "materials" }),
       type: "credit-note",

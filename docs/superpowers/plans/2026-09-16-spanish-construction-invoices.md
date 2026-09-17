@@ -49,7 +49,7 @@
 | `src/sources.mjs` | The four legal sources cited by findings |
 | `src/findings.mjs` | `Finding` and `Rule` types, `makeFinding`, `sortFindings` |
 | `src/definitions.mjs` | Load `facts.json`, validate a value, describe the allowed values |
-| `src/facts.mjs` | Read the declared facts and list missing ones |
+| `src/facts.mjs` | Read the declared facts, and list the missing ones and the ones with a flagged value (`flagFacts`, added at checkpoint 2) |
 | `src/materials-share.mjs` | Compute the materials share of the construction operation (split from `facts.mjs` at checkpoint 1) |
 | `src/claims.mjs` | What an invoice claims: reduced VAT, reverse charge, taxed lines |
 | `src/rules/*.mjs` | The eight rules, one per file |
@@ -3044,6 +3044,8 @@ git commit -m "feat: remind about the reverse-charge mention and flag untaxed di
 
 > **Changed while executing (17 Sep 2026).** `check` has no `rules` parameter: no test, no later task and no command passes one, so it was dead code. Two tests changed, keeping the count at 80. The no-facts test uses a line at 10% instead of 21%: with a 21% line, a `check` that ran every rule gave the same findings, so that mutation survived the plan's test (checked). At 10%, `SCI-REDUCED-RATE-04` would report the missing `construction-work` if it ran. The format test adds an unknown finding with no paths: with only a warning, a report that always counted 0 unknowns survived the plan's test (checked), and the branch that skips "at" for empty paths was never run. Twelve mutations of the three files, each caught by a test. Step 10, the quality checkpoint, is left for a fresh session. The code below is what was committed.
 
+> **Changed at checkpoint 2 (17 Sep 2026).** The behaviour is the same, with one more test: 81 from here, and every count in Tasks 11 to 16 is one higher. `linesWhere` became `anyLine(invoice, test)`, which returns a boolean: five rules only asked whether any line passed, and `claimsRenovationReducedRate` gets each line's position as the test's second argument. `flagFacts(facts, flags)` in `src/facts.mjs` gives a path and a reason for each fact declared with a flagged value, so `reverse-charge-scope` and `reduced-rate-customer` keep their values in a table instead of two parallel lists (the scope rule wrote each value twice, in an `if` and in its table). `src/facts.mjs` now has 158 lines, still with one job. `materialsShare` also returns `paths` when the share is known, so `reduced-rate-material-share` no longer selects the materials lines a second time. `src/format.mjs` names the label width instead of an unexplained 11. Two test gaps are closed, each confirmed by a mutation that no test caught before: `reduced-rate-material-share` could run on an invoice at 21%, because the test invoice had no materials to report, and `materialsShare` could point at materials lines that did declare their cost. The new test helper `atGeneralRate` builds the 21% case for the four reduced-rate rules. Twenty-three mutations, all caught. The code blocks of Tasks 4 to 10 show the code before this checkpoint.
+
 **Files:**
 - Create: `src/rules/index.mjs`, `src/check.mjs`, `src/format.mjs`
 - Test: `test/check.test.mjs`, `test/format.test.mjs`
@@ -3292,7 +3294,7 @@ git add src/rules/index.mjs src/check.mjs src/format.mjs test/check.test.mjs tes
 git commit -m "feat: run every rule over an invoice and format the report" -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
 
-- [ ] **Step 10: Quality checkpoint 2**
+- [x] **Step 10: Quality checkpoint 2**
 
 Follow "Quality checkpoints" for Tasks 5 to 10. Look in particular at the eight rule files side by side: the same guard or message shape written twice is a sign that a helper belongs in `src/claims.mjs` or `src/facts.mjs`.
 
@@ -3470,7 +3472,7 @@ Expected: `package.json` now has `"bin": { "sci-check": "bin/check.mjs" }` and a
 - [ ] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 85`, `# fail 0`.
+Expected: PASS, `# tests 86`, `# fail 0`.
 
 - [ ] **Step 7: Try it by hand, as a user would**
 
@@ -3837,7 +3839,7 @@ export async function createEngine({
 - [ ] **Step 4: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 90`, `# fail 0`.
+Expected: PASS, `# tests 91`, `# fail 0`.
 
 - [ ] **Step 5: Check the adapter against the real CLI, once, by hand**
 
@@ -4069,7 +4071,7 @@ Expected: `package.json` has a `build:cases` script.
 - [ ] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 93`, `# fail 0`.
+Expected: PASS, `# tests 94`, `# fail 0`.
 
 - [ ] **Step 7: Run the fast gates**
 
@@ -4703,7 +4705,7 @@ Maintenance work for a business: 10,000.00 at 21%, with a 5% discount agreed on 
 - [ ] **Step 15: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 102`, `# fail 0`.
+Expected: PASS, `# tests 103`, `# fail 0`.
 
 - [ ] **Step 16: Use the command on a case, as a reader of the README would**
 
@@ -4918,7 +4920,7 @@ Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`
 - [ ] **Step 9: Run every gate**
 
 Run: `npm run format`, then `npm run verify`.
-Expected: no lint or type errors, `pass 102` and `fail 0` on Node 22 and on Node 24.
+Expected: no lint or type errors, `pass 103` and `fail 0` on Node 22 and on Node 24.
 
 - [ ] **Step 10: Commit**
 
@@ -4948,7 +4950,7 @@ npm run verify
 npm run build:cases
 git diff --exit-code -- cases
 ```
-Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 102`; `build:cases` prints the seven cases with core v0.505.0; no diff.
+Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 103`; `build:cases` prints the seven cases with core v0.505.0; no diff.
 
 - [ ] **Step 3: Run the command on every case and compare with the expected exit codes**
 

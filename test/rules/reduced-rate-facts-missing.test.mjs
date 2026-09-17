@@ -4,9 +4,8 @@ import { describe, test } from "node:test";
 import { readFacts } from "../../src/facts.mjs";
 import { reducedRateFactsMissing as rule } from "../../src/rules/reduced-rate-facts-missing.mjs";
 import {
+  atGeneralRate,
   DEFINITIONS,
-  general,
-  line,
   renovationInvoice,
   renovationWith,
 } from "../../test-helpers/invoice.mjs";
@@ -19,11 +18,7 @@ function run(invoice) {
 describe("reduced-rate-facts-missing", () => {
   test("says nothing when the kind of work is declared, or when no line has reduced VAT", () => {
     assert.deepEqual(run(renovationInvoice()), []);
-    const noReducedVat = renovationInvoice({
-      meta: { "customer-kind": "private-individual" },
-      lines: [line("100.00", general(), { "construction-cost": "labour" })],
-    });
-    assert.deepEqual(run(noReducedVat), []);
+    assert.deepEqual(run(atGeneralRate(renovationWith({}, ["construction-work"]))), []);
   });
 
   test("cannot tell whether the renovation conditions apply without the kind of work", () => {

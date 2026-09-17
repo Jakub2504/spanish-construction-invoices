@@ -1,7 +1,7 @@
 // @ts-check
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { readFacts, requireFacts } from "../src/facts.mjs";
+import { flagFacts, readFacts, requireFacts } from "../src/facts.mjs";
 import { DEFINITIONS, general, line, reduced, renovationFacts } from "../test-helpers/invoice.mjs";
 
 describe("readFacts", () => {
@@ -86,6 +86,26 @@ describe("requireFacts", () => {
         'customer-role is "boss", which is not developer, main-contractor, subcontractor or other',
         "customer-kind is not declared",
       ],
+    });
+  });
+});
+
+describe("flagFacts", () => {
+  test("gives a path and a reason for each fact declared with a flagged value, in the order of the flags", () => {
+    const meta = {
+      "customer-role": "other",
+      "customer-kind": "private-individual",
+      "construction-work": "renovation",
+    };
+    const flags = {
+      "construction-work": { renovation: "it is a renovation", other: "it is other work" },
+      "customer-kind": { business: "it is a business" },
+      "customer-role": { other: "it has another role" },
+      "dwelling-use": { other: "it is not private" },
+    };
+    assert.deepEqual(flagFacts(readFacts({ meta }, DEFINITIONS), flags), {
+      paths: ["$.meta.construction-work", "$.meta.customer-role"],
+      reasons: ["it is a renovation", "it has another role"],
     });
   });
 });

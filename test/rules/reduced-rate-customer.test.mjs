@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { readFacts } from "../../src/facts.mjs";
 import { reducedRateCustomer as rule } from "../../src/rules/reduced-rate-customer.mjs";
-import { DEFINITIONS, general, line, renovationWith } from "../../test-helpers/invoice.mjs";
+import { atGeneralRate, DEFINITIONS, renovationWith } from "../../test-helpers/invoice.mjs";
 
 /**
  * @param {Record<string, string>} changes
@@ -20,10 +20,7 @@ describe("reduced-rate-customer", () => {
     assert.deepEqual(run({ "customer-kind": "community-of-owners" }, ["dwelling-use"]), []);
     assert.deepEqual(run({ "customer-kind": "community-of-owners", "dwelling-use": "other" }), []);
     assert.deepEqual(run({ "construction-work": "construction", "customer-kind": "business" }), []);
-    const generalRate = {
-      ...renovationWith({ "customer-kind": "business" }),
-      lines: [line("10000.00", general(), { "construction-cost": "labour" })],
-    };
+    const generalRate = atGeneralRate(renovationWith({ "customer-kind": "business" }));
     assert.deepEqual(rule.run(generalRate, readFacts(generalRate, DEFINITIONS)), []);
   });
 
