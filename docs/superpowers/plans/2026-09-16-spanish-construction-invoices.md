@@ -3501,6 +3501,8 @@ git commit -m "feat: add the sci-check command" -m "Co-Authored-By: Claude Opus 
 
 ### Task 12: The GOBL engine adapter
 
+> **Changed while executing (17 Sep 2026).** Checked against the real programs first: `gobl version` prints `core` v0.505.0, `gobl build -` and `gobl correct - -d` read stdin, `gobl build` prints validation faults as JSON on stderr with exit code 1, `GET https://gobl.dev/v0/` answers `v0.507.0`, and `POST /v0/build` takes `{ data }`. Two changes. `runProcess` now handles errors on the child's stdin: a program that ends without reading all its input raised an uncaught `write EOF` on Windows, which would stop the whole build script (reproduced with `node -e "process.exit(3)"` and 8 MB of input). The exit code and stderr already say what happened. One more test for it, so 96 from here, and every later count is one higher. `createEngine` no longer reads `GOBL_API`: no test, README or spec used it. Step 5 needed more than the plan said, because Go's bin folder is on the PATH now. The command was also run with that folder taken off the PATH, and it still found `cli v0.505.0` through the third candidate. A real `build` and `correct` gave the same payable (11000.00) and kept `meta`, through the CLI engine and, forced, through the API engine. The public API runs a newer core (v0.507.0) than the local CLI (v0.505.0); Task 13 writes the core version into `cases/manifest.json`. Fourteen mutations, all caught. The code blocks below show the plan before execution; the committed files are the reference.
+
 **Files:**
 - Create: `src/engine.mjs`
 - Test: `test/engine.test.mjs`
@@ -3518,7 +3520,7 @@ git commit -m "feat: add the sci-check command" -m "Co-Authored-By: Claude Opus 
 
 The adapter talks to real programs, so its tests inject a fake `run` and a fake `http`. The real CLI and the real API are exercised in Task 14, when the cases are built.
 
-- [ ] **Step 1: Write the failing test `test/engine.test.mjs`**
+- [x] **Step 1: Write the failing test `test/engine.test.mjs`**
 
 ```js
 // @ts-check
@@ -3640,12 +3642,12 @@ describe("createEngine", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and watch it fail**
+- [x] **Step 2: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/engine.mjs`.
 
-- [ ] **Step 3: Implement `src/engine.mjs`**
+- [x] **Step 3: Implement `src/engine.mjs`**
 
 ```js
 // @ts-check
@@ -3839,12 +3841,12 @@ export async function createEngine({
 }
 ```
 
-- [ ] **Step 4: Run the tests and watch them pass**
+- [x] **Step 4: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 95`, `# fail 0`.
+Expected: PASS, `# tests 96`, `# fail 0`.
 
-- [ ] **Step 5: Check the adapter against the real CLI, once, by hand**
+- [x] **Step 5: Check the adapter against the real CLI, once, by hand**
 
 Run:
 ```bash
@@ -3852,12 +3854,12 @@ node -e "import('./src/engine.mjs').then(async (m) => { const e = await m.create
 ```
 Expected on this machine: `cli v0.505.0` (the CLI installed on 16 Sep 2026 lives in Go's bin folder, which is not on the PATH, so this also proves the third candidate works).
 
-- [ ] **Step 6: Run the fast gates**
+- [x] **Step 6: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add src/engine.mjs test/engine.test.mjs
@@ -4074,7 +4076,7 @@ Expected: `package.json` has a `build:cases` script.
 - [ ] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 98`, `# fail 0`.
+Expected: PASS, `# tests 99`, `# fail 0`.
 
 - [ ] **Step 7: Run the fast gates**
 
@@ -4708,7 +4710,7 @@ Maintenance work for a business: 10,000.00 at 21%, with a 5% discount agreed on 
 - [ ] **Step 15: Run the tests and watch them pass**
 
 Run: `npm test`
-Expected: PASS, `# tests 107`, `# fail 0`.
+Expected: PASS, `# tests 108`, `# fail 0`.
 
 - [ ] **Step 16: Use the command on a case, as a reader of the README would**
 
@@ -4923,7 +4925,7 @@ Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`
 - [ ] **Step 9: Run every gate**
 
 Run: `npm run format`, then `npm run verify`.
-Expected: no lint or type errors, `pass 107` and `fail 0` on Node 22 and on Node 24.
+Expected: no lint or type errors, `pass 108` and `fail 0` on Node 22 and on Node 24.
 
 - [ ] **Step 10: Commit**
 
@@ -4953,7 +4955,7 @@ npm run verify
 npm run build:cases
 git diff --exit-code -- cases
 ```
-Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 107`; `build:cases` prints the seven cases with core v0.505.0; no diff.
+Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 108`; `build:cases` prints the seven cases with core v0.505.0; no diff.
 
 - [ ] **Step 3: Run the command on every case and compare with the expected exit codes**
 
