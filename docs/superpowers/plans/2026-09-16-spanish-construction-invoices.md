@@ -24,7 +24,7 @@
 - VAT rate keys in case files: `general` (21%) and `reduced` (10%). GOBL turns `standard` into `general` (verified), so the canonical key is used.
 - Every case invoice has a fixed `uuid`. With fixed UUIDs, `build` and `correct` are deterministic (verified on 16 Sep 2026).
 - Sample tax IDs only, all taken from GOBL's own examples and tests: `B98602642` (supplier), `A58818501` (business customer), `54387763P` (private customer). Company names are invented.
-- `gobl correct` drops invoice-level `meta` and keeps item `meta` (verified). Correction cases restore `meta` through `correction.json`.
+- `gobl correct` gives the corrected document today's date and no uuid or code. On 16 Sep 2026 it was noted to drop invoice-level `meta`; on 17 Sep 2026 the CLI (core v0.505.0) and the API (core v0.507.0) both kept it, for a bare built invoice corrected with `{"type":"credit-note"}`. Correction cases fix the date, uuid, code and `meta` through `correction.json`, so they do not depend on either behaviour.
 - Generated JSON is `JSON.stringify(value, null, 2) + "\n"`. Biome ignores `built.json` and `cases/manifest.json`.
 - Line endings are LF (`.gitattributes`).
 - Code, comments, messages and README are in English; the README in plain B2 English, passed through the `humanizer` skill.
@@ -3870,6 +3870,8 @@ git commit -m "feat: talk to GOBL through the local CLI or the public API" -m "C
 
 ### Task 13: Building the case folders
 
+> **Changed while executing (17 Sep 2026).** Two changes, and the test count stays at 99. `cases/manifest.json` records the engine as well as the core, `{ "engine": "cli", "gobl": "v0.505.0" }`, because the spec says the build records which engine and which GOBL version produced the outputs, and the API (core v0.507.0) and the CLI (core v0.505.0) are not on the same version. Task 14's manifest test and its expected output now check both. The comment on `buildCase` said `correct` drops `meta` and gives a random uuid. Checked with the CLI and the API: `correct` gives today's date and no uuid or code, and both kept `meta`. The comment and the global constraint now say what was checked. Six mutations of `src/cases.mjs`, all caught. The code blocks below show the plan before execution; the committed files are the reference.
+
 **Files:**
 - Create: `src/cases.mjs`, `scripts/build-cases.mjs`
 - Modify: `package.json` (add the `build:cases` script)
@@ -3883,7 +3885,7 @@ git commit -m "feat: talk to GOBL through the local CLI or the public API" -m "C
   - `buildCase(folder: string, engine: Engine): Promise<object>` (writes `built.json`)
 - Correction cases have `correction.json` shaped `{ "options": { ... }, "document": { ... } }`: `options` go to `correct`, then the fields in `document` replace what `correct` produced, then the result is built again.
 
-- [ ] **Step 1: Write the failing test `test/cases-build.test.mjs`**
+- [x] **Step 1: Write the failing test `test/cases-build.test.mjs`**
 
 ```js
 // @ts-check
@@ -3981,12 +3983,12 @@ describe("listCases", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and watch it fail**
+- [x] **Step 2: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `Cannot find module` for `src/cases.mjs`.
 
-- [ ] **Step 3: Implement `src/cases.mjs`**
+- [x] **Step 3: Implement `src/cases.mjs`**
 
 ```js
 // @ts-check
@@ -4047,7 +4049,7 @@ export async function buildCase(folder, engine) {
 }
 ```
 
-- [ ] **Step 4: Implement `scripts/build-cases.mjs`**
+- [x] **Step 4: Implement `scripts/build-cases.mjs`**
 
 ```js
 #!/usr/bin/env node
@@ -4068,22 +4070,22 @@ for (const folder of listCases(casesDir)) {
 writeFileSync(new URL("../cases/manifest.json", import.meta.url), toJson({ gobl: engine.version }));
 ```
 
-- [ ] **Step 5: Register the script**
+- [x] **Step 5: Register the script**
 
 Run: `npm pkg set scripts.build:cases="node scripts/build-cases.mjs"`
 Expected: `package.json` has a `build:cases` script.
 
-- [ ] **Step 6: Run the tests and watch them pass**
+- [x] **Step 6: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 99`, `# fail 0`.
 
-- [ ] **Step 7: Run the fast gates**
+- [x] **Step 7: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add src/cases.mjs scripts/build-cases.mjs package.json test/cases-build.test.mjs
@@ -4162,8 +4164,10 @@ describe("the case pack", () => {
     });
   }
 
-  test("records the GOBL core the cases were built with", () => {
-    assert.match(readJson(join(casesDir, "manifest.json")).gobl, /^v\d+\.\d+\.\d+$/);
+  test("records the GOBL engine and core the cases were built with", () => {
+    const manifest = readJson(join(casesDir, "manifest.json"));
+    assert.match(manifest.engine, /^(cli|api)$/);
+    assert.match(manifest.gobl, /^v\d+\.\d+\.\d+$/);
   });
 });
 ```
@@ -4538,7 +4542,7 @@ Building the cases with the GOBL cli (core v0.505.0).
   subcontract-reverse-charge
   two-rates
 ```
-and `cases/manifest.json` containing `{ "gobl": "v0.505.0" }`. If a case fails, read GOBL's message: it names the field. Fix the case, not the builder.
+and `cases/manifest.json` containing `{ "engine": "cli", "gobl": "v0.505.0" }`. If a case fails, read GOBL's message: it names the field. Fix the case, not the builder.
 
 - [ ] **Step 11: Check the numbers GOBL produced**
 
