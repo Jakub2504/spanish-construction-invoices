@@ -4949,11 +4949,11 @@ git commit -m "docs: add the README and licence, and bring the spec up to date" 
 **Files:**
 - Modify: whatever the review finds, test first.
 
-- [ ] **Step 1: Invoke `verification-before-completion`**
+- [x] **Step 1: Invoke `verification-before-completion`**
 
 Follow the skill. Nothing is called done without fresh evidence from the commands below, run now, not remembered.
 
-- [ ] **Step 2: Start from a clean install and run everything**
+- [x] **Step 2: Start from a clean install and run everything**
 
 Run:
 ```bash
@@ -4965,7 +4965,7 @@ git diff --exit-code -- cases
 ```
 Expected: `npm ci` without errors; `verify` passes on Node 22 and 24 with `pass 108`; `build:cases` prints the seven cases with core v0.505.0; no diff.
 
-- [ ] **Step 3: Run the command on every case and compare with the expected exit codes**
+- [x] **Step 3: Run the command on every case and compare with the expected exit codes**
 
 Run:
 ```bash
@@ -4988,15 +4988,17 @@ Expected:
 
 Read the spec top to bottom and point at the code or the test for each requirement: the seven cases, the nine facts and how the 40% is computed, the eight rules and when they run, the finding format, error handling, the engine choice, the runtimes and the risks table. Write down anything without a home and fix it before the review.
 
-- [ ] **Step 5: Request the code review**
+> **Changed while executing (22 Sep 2026).** Step 4 was skipped: Jakub asked to shorten what was left, `docs/superpowers/` is not published, and the review of step 5 compared the code with the spec anyway. The review fixes are in `fc01aed` (the two critical points and important 4 and 6) and `f67257f` (the rest), with 119 tests. The two decisions of step 8 are closed: `docs/superpowers/` leaves the repository in the last commit, and Jakub confirmed the AI sentence on 22 Sep.
+
+- [x] **Step 5: Request the code review**
 
 Invoke `requesting-code-review`. This is the one subagent Jakub allowed. Give it the spec, this plan, and the range from the spec commit (`aaaa42c`) to `HEAD`. Ask it to look for correctness bugs first (the 40% arithmetic, dates, paths, exit codes), then structure, naming, duplication and usability of the command and the README.
 
-- [ ] **Step 6: Handle the review with `receiving-code-review`**
+- [x] **Step 6: Handle the review with `receiving-code-review`**
 
 Invoke `receiving-code-review`. Check each point against the code before changing anything; push back on points that are wrong, with the reason. For each accepted bug: a failing test first, then the fix. Run `npm run verify` after each change.
 
-- [ ] **Step 7: Commit the fixes**
+- [x] **Step 7: Commit the fixes**
 
 ```bash
 git add -A
@@ -5004,7 +5006,7 @@ git commit -m "fix: address the code review" -m "Co-Authored-By: Claude Opus 5 <
 ```
 Skip this step if the review changed nothing.
 
-- [ ] **Step 8: Stop and report to Jakub, without pushing**
+- [x] **Step 8: Stop and report to Jakub, without pushing**
 
 Do not push, do not create a GitHub repository and do not open pull requests; if `finishing-a-development-branch` offers them, keep everything local. Report:
 - what was built, with the evidence from Steps 2 and 3;
