@@ -1,5 +1,6 @@
 // @ts-check
 import { claimsRenovationReducedRate } from "../claims.mjs";
+import { describeRejected } from "../facts.mjs";
 import { makeFinding } from "../findings.mjs";
 import { materialsShare } from "../materials-share.mjs";
 import { exceedsPercent, formatPercent } from "../money.mjs";
@@ -22,6 +23,8 @@ const CANNOT_CHECK = {
     "The prices include VAT, so the line totals are not the taxable base and the 40% limit cannot be checked.",
   adjustments:
     "The invoice has invoice-level discounts or charges. They cannot be split between labour and materials, so the 40% limit cannot be checked.",
+  "unknown-operation":
+    "Some lines have a construction-operation that is not valid. They could be part of the construction work, so the 40% limit cannot be checked.",
   unlabelled:
     "Some lines of the operation have no valid construction-cost. Any of them could be materials, so the 40% limit cannot be checked.",
   "unreadable-total":
@@ -46,10 +49,14 @@ function run(invoice, facts) {
   }
   const share = materialsShare(invoice, facts);
   if (share.status === "unknown") {
+    const named = facts.rejected
+      .filter((fact) => share.paths.includes(fact.path))
+      .map((fact) => ` ${describeRejected(fact)}.`)
+      .join("");
     const message =
       share.why === "missing-cost"
-        ? `The cost of the materials is not declared. Invoiced, they are ${formatPercent(share.invoicedMaterials, share.base)} of the base, but the limit is on what they cost, which can be less.`
-        : CANNOT_CHECK[share.why];
+        ? `The cost of the materials is ${named ? "missing or not valid" : "not declared"}.${named} Invoiced, they are ${formatPercent(share.invoicedMaterials, share.base)} of the base, but the limit is on what they cost, which can be less.`
+        : `${CANNOT_CHECK[share.why]}${named}`;
     return [makeFinding(INFO, "unknown", share.paths, message)];
   }
   if (!exceedsPercent(share.materialsCost, share.base, 40n)) {

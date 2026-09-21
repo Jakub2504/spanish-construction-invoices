@@ -62,4 +62,9 @@ describe("formatPercent", () => {
     assert.equal(formatPercent(dec("2"), dec("3")), "66.67%");
     assert.equal(formatPercent(dec("0"), dec("500.00")), "0.00%");
   });
+
+  test("puts the sign of a negative share in front of its size, which is rounded up", () => {
+    assert.equal(formatPercent(dec("-1362.00"), dec("10000.00")), "-13.62%");
+    assert.equal(formatPercent(dec("-4000.01"), dec("10000.00")), "-40.01%");
+  });
 });

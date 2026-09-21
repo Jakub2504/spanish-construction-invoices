@@ -67,7 +67,8 @@ export function anyLine(invoice, test) {
 
 /**
  * Whether the invoice claims the reduced rate for a renovation: the work is declared as a
- * renovation and a line of the construction operation carries reduced VAT.
+ * renovation and a line of the construction operation carries reduced VAT. A line whose operation
+ * is not valid counts, since it could be part of the work.
  * @param {InvoiceView} invoice
  * @param {Facts} facts
  * @returns {boolean}
@@ -78,6 +79,6 @@ export function claimsRenovationReducedRate(invoice, facts) {
   }
   return anyLine(
     invoice,
-    (line, index) => hasReducedVat(line) && facts.lines[index]?.operation === "main",
+    (line, index) => hasReducedVat(line) && ["main", null].includes(facts.lines[index]?.operation),
   );
 }

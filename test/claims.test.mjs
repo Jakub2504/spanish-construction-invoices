@@ -78,6 +78,16 @@ describe("claimsRenovationReducedRate", () => {
     });
     assert.equal(claimsRenovationReducedRate(invoice, readFacts(invoice, DEFINITIONS)), false);
   });
+
+  test("counts a reduced line whose operation is not valid, because it could be part of the work", () => {
+    const invoice = renovationInvoice({
+      lines: [
+        line("1000.00", general(), { "construction-cost": "labour" }),
+        line("50.00", reduced(), { "construction-operation": "other_sale" }),
+      ],
+    });
+    assert.equal(claimsRenovationReducedRate(invoice, readFacts(invoice, DEFINITIONS)), true);
+  });
 });
 
 /**

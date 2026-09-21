@@ -6,7 +6,7 @@ import { join } from "node:path";
 export const API_URL = "https://gobl.dev/v0";
 
 /** The oldest GOBL core that gives per-rate totals and VeriFactu extensions (checked 16 Sep 2026). */
-export const MINIMUM_CORE = "v0.505.0";
+const MINIMUM_CORE = "v0.505.0";
 
 /**
  * @typedef {object} Engine
@@ -45,7 +45,7 @@ export function runProcess(command, args, input) {
 }
 
 /** @type {Http} */
-export async function httpRequest(url, body) {
+async function httpRequest(url, body) {
   const init =
     body === undefined
       ? undefined

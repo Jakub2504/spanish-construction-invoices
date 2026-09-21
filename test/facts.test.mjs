@@ -63,6 +63,18 @@ describe("readFacts", () => {
       ["$.lines[2].item.meta.materials-cost"],
     );
   });
+
+  test("does not put a line whose operation is not valid in main", () => {
+    const facts = readFacts(
+      { lines: [line("500.00", general(), { "construction-operation": "appliance_sale" })] },
+      DEFINITIONS,
+    );
+    assert.equal(facts.lines[0].operation, null);
+    assert.deepEqual(
+      facts.rejected.map((fact) => fact.path),
+      ["$.lines[0].item.meta.construction-operation"],
+    );
+  });
 });
 
 describe("requireFacts", () => {

@@ -38,7 +38,8 @@ import { parseDecimal } from "./money.mjs";
 /**
  * @typedef {object} LineFacts
  * @property {number} index position in `invoice.lines`
- * @property {string} operation `main` unless the line declares another operation
+ * @property {string | null} operation `main` unless the line declares another operation, and
+ *   null when the operation it declares is not valid, because the line could belong to any of them
  * @property {string | undefined} cost the valid `construction-cost`, if any
  * @property {Decimal | undefined} materialsCost the valid `materials-cost`, if any
  */
@@ -95,14 +96,24 @@ export function readFacts(invoice, definitions) {
     const item = readMeta(line.item.meta, itemDefinitions, `$.lines[${index}].item.meta`);
     rejected.push(...item.rejected);
     declared = declared || item.values.size > 0 || item.rejected.length > 0;
+    const badOperation = item.rejected.some((fact) => fact.key === "construction-operation");
     lines.push({
       index,
-      operation: item.values.get("construction-operation") ?? "main",
+      operation: badOperation ? null : (item.values.get("construction-operation") ?? "main"),
       cost: item.values.get("construction-cost"),
       materialsCost: parseDecimal(item.values.get("materials-cost")) ?? undefined,
     });
   }
   return { declared, values: head.values, rejected, lines };
+}
+
+/**
+ * Why a fact was rejected, naming the value it has.
+ * @param {RejectedFact} fact
+ * @returns {string}
+ */
+export function describeRejected(fact) {
+  return `${fact.key} is "${fact.value}", which is not ${describeAllowed(fact.definition)}`;
 }
 
 /**
@@ -128,11 +139,7 @@ export function requireFacts(facts, keys) {
     const path = `$.meta.${key}`;
     const rejected = facts.rejected.find((fact) => fact.path === path);
     paths.push(path);
-    reasons.push(
-      rejected
-        ? `${key} is "${rejected.value}", which is not ${describeAllowed(rejected.definition)}`
-        : `${key} is not declared`,
-    );
+    reasons.push(rejected ? describeRejected(rejected) : `${key} is not declared`);
   }
   return paths.length === 0 ? { ok: true, values } : { ok: false, paths, reasons };
 }

@@ -6,6 +6,7 @@ import { reducedRateMaterialShare as rule } from "../../src/rules/reduced-rate-m
 import {
   atGeneralRate,
   DEFINITIONS,
+  general,
   line,
   reduced,
   renovationInvoice,
@@ -102,6 +103,40 @@ describe("reduced-rate-material-share", () => {
       run(renovationInvoice({ discounts: [{}] })).map((finding) => finding.message),
       [
         "The invoice has invoice-level discounts or charges. They cannot be split between labour and materials, so the 40% limit cannot be checked.",
+      ],
+    );
+  });
+
+  test("names each value that is not valid", () => {
+    assert.deepEqual(
+      run(halfMaterials({ "construction-cost": "materials", "materials-cost": "4.600,00" })).map(
+        (finding) => finding.message,
+      ),
+      [
+        'The cost of the materials is missing or not valid. materials-cost is "4.600,00", which is not an amount such as 3200.00. Invoiced, they are 50.00% of the base, but the limit is on what they cost, which can be less.',
+      ],
+    );
+    assert.deepEqual(
+      run(halfMaterials({ "construction-cost": "material" })).map((finding) => finding.message),
+      [
+        'Some lines of the operation have no valid construction-cost. Any of them could be materials, so the 40% limit cannot be checked. construction-cost is "material", which is not labour, materials or other.',
+      ],
+    );
+    const operation = renovationInvoice({
+      lines: [
+        line("6000.00", reduced(), { "construction-cost": "labour" }),
+        line("500.00", general(), { "construction-operation": "appliance_sale" }),
+      ],
+    });
+    assert.deepEqual(
+      run(operation).map(({ severity, paths, message }) => ({ severity, paths, message })),
+      [
+        {
+          severity: "unknown",
+          paths: ["$.lines[1].item.meta.construction-operation"],
+          message:
+            'Some lines have a construction-operation that is not valid. They could be part of the construction work, so the 40% limit cannot be checked. construction-operation is "appliance_sale", which is not a lowercase key such as main.',
+        },
       ],
     );
   });

@@ -6,7 +6,7 @@ I started this after a post-mortem of an invoicing module I built for my family'
 
 ## The problem in one example
 
-A kitchen renovation for a private customer can be invoiced at 10% or at 21%, and nothing on the invoice tells you which one is right. [Ley 37/1992, art. 91.Uno.2.10º](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91) allows 10% only when the customer is an individual who uses the flat privately, the flat was finished at least two years before the works started, and the materials cost no more than 40% of the base.
+A kitchen renovation for a private customer can be invoiced at 10% or at 21%, and nothing on the invoice tells you which one is right. [Ley 37/1992, art. 91.Uno.2.10º](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91) allows 10% only when the customer is a community of owners or an individual who uses the flat privately, the flat was finished at least two years before the works started, and the materials cost no more than 40% of the base.
 
 GOBL builds a correct document with whatever rate you give it, and VeriFactu accepts the record even when the rate is wrong. The AEAT's [FAQ for VeriFactu developers](https://sede.agenciatributaria.gob.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/FAQs-Desarrolladores.pdf) uses this exact mistake, a 10% that should have been 21%, as its example of a record that only a corrective invoice can fix.
 
@@ -28,11 +28,10 @@ Each folder has the source invoice (`invoice.json`), what GOBL built from it (`b
 
 ## Try it
 
-You need Node.js 22 or later.
+You need Node.js 22 or later. There is nothing to install.
 
 ```bash
-npm ci
-npx sci-check cases/materials-over-40/built.json
+node bin/check.mjs cases/materials-over-40/built.json
 ```
 
 ```
@@ -45,7 +44,9 @@ cases/materials-over-40/built.json
 1 warning, 0 unknown
 ```
 
-It exits with 1 when there is a warning and 0 when there is none. It exits with 2 when it cannot read the file, or when the file is not a built GOBL invoice. Add `--json` to get the findings as JSON.
+It takes a built GOBL invoice, or an envelope with one inside. The paths in the findings start at the invoice, even when it comes in an envelope.
+
+It exits with 1 when there is a warning and 0 when there is none. It exits with 2 when it cannot read the file or the file is not a built GOBL invoice, and also when you call it the wrong way. Add `--json` to get the findings as JSON.
 
 ## The facts it reads
 
@@ -62,6 +63,23 @@ The facts go in `meta`, on the invoice and on each item. This is a convention of
 | item | `construction-cost` | `labour`, `materials`, `other` |
 | item | `materials-cost` | what the materials on that line cost you, such as `3200.00` |
 | item | `construction-operation` | a name for lines that are not part of the job, such as `appliance-sale` |
+
+## The checks
+
+| Code | Can give | Looks for |
+|---|---|---|
+| `SCI-REDUCED-RATE-01` | warn, unknown | materials that cost more than 40% of the base |
+| `SCI-REDUCED-RATE-02` | warn, unknown | a flat finished less than two years before the works started |
+| `SCI-REDUCED-RATE-03` | warn, unknown | a customer who is a business, or an individual who does not use the flat privately |
+| `SCI-REDUCED-RATE-04` | unknown | reduced VAT without a valid `construction-work` |
+| `SCI-REVERSE-CHARGE-01` | warn | reverse charge on work or for a customer that it does not cover |
+| `SCI-REVERSE-CHARGE-02` | unknown | reverse charge without the facts that decide whether it applies |
+| `SCI-MENTION-01` | unknown | reverse charge without the "inversión del sujeto pasivo" note in the JSON |
+| `SCI-DISCOUNT-01` | warn | an invoice-level discount that does not name VAT |
+
+A warning means the facts you declared go against what the invoice does. `unknown` means a fact the check needs is missing or not valid, so it cannot tell either way. The message names that fact, and gives its value if it has one. Only warnings change the exit code.
+
+The first three checks only run on a renovation that has reduced VAT on a line of the job. A line with another `construction-operation`, such as an appliance sale, is not part of the job: the 40% leaves it out, and reduced VAT on it does not start these checks. A line whose operation is not valid could be part of the job, so the 40% check gives `unknown`. That check also skips credit and debit notes, because they change only part of a job. If the invoice has no construction facts at all, only `SCI-DISCOUNT-01` runs, and the report says so.
 
 ## What GOBL already does
 
@@ -82,7 +100,6 @@ GOBL core v0.505.0 already does these, so the checker does not repeat them:
 - It is not tax advice. It checks whether the facts you declare support what the invoice claims. It cannot know whether those facts are true.
 - It never changes a document.
 - It does not cover new-build housing, protected housing, progress billing, retentions, or a job invoiced across several invoices, because the 40% applies to the whole job.
-- It skips the 40% check on credit and debit notes, which change only part of a job.
 
 ## If this lived inside GOBL
 

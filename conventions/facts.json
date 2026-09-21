@@ -198,8 +198,8 @@
     "format": "key",
     "name": { "en": "Construction operation", "es": "Operación de obra" },
     "desc": {
-      "en": "The operation the line belongs to. Lines belong to main unless they say otherwise, and lines in any other operation are left out of the checks.",
-      "es": "La operación a la que pertenece la línea. Las líneas son de main salvo que digan otra cosa, y las de cualquier otra operación quedan fuera de las comprobaciones."
+      "en": "The operation the line belongs to. Lines belong to main unless they say otherwise. Lines in any other operation are left out of the 40% limit, and reduced VAT on them does not count as a claim to the reduced rate for a renovation.",
+      "es": "La operación a la que pertenece la línea. Las líneas son de main salvo que digan otra cosa. Las de cualquier otra operación quedan fuera del límite del 40 %, y aunque lleven IVA reducido no se tratan como una reforma al tipo reducido."
     },
     "sources": []
   }

@@ -11,7 +11,7 @@ import { parseDecimal, sumDecimals } from "./money.mjs";
 /**
  * @typedef {{ status: "known", base: Decimal, materialsCost: Decimal, paths: string[] }} ShareKnown
  * @typedef {{ status: "unknown", why: "missing-cost", paths: string[], base: Decimal, invoicedMaterials: Decimal }} ShareWithoutCost
- * @typedef {{ status: "unknown", why: "prices-include-tax" | "adjustments" | "unlabelled" | "unreadable-total" | "no-base", paths: string[] }} ShareUnreadable
+ * @typedef {{ status: "unknown", why: "prices-include-tax" | "adjustments" | "unknown-operation" | "unlabelled" | "unreadable-total" | "no-base", paths: string[] }} ShareUnreadable
  * @typedef {ShareKnown | ShareWithoutCost | ShareUnreadable} Share
  */
 
@@ -46,6 +46,12 @@ export function materialsShare(invoice, facts) {
   }
   if (adjustments.length > 0) {
     return { status: "unknown", why: "adjustments", paths: adjustments };
+  }
+
+  const unsure = facts.lines.filter((line) => line.operation === null);
+  if (unsure.length > 0) {
+    const paths = unsure.map((line) => `$.lines[${line.index}].item.meta.construction-operation`);
+    return { status: "unknown", why: "unknown-operation", paths };
   }
 
   const operation = facts.lines.filter((line) => line.operation === "main");

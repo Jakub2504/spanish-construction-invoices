@@ -52,6 +52,20 @@ describe("materialsShare", () => {
     });
   });
 
+  test("cannot judge while a line's operation is not valid, because the line could be part of the work", () => {
+    const invoice = renovationInvoice({
+      lines: [
+        line("1000.00", reduced(), { "construction-cost": "labour" }),
+        line("500.00", general(), { "construction-operation": "appliance_sale" }),
+      ],
+    });
+    assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
+      status: "unknown",
+      why: "unknown-operation",
+      paths: ["$.lines[1].item.meta.construction-operation"],
+    });
+  });
+
   test("cannot judge while a line of the operation is not labelled", () => {
     const invoice = renovationInvoice({ lines: [line("1000.00", reduced())] });
     assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {

@@ -62,7 +62,7 @@ export function exceedsPercent(part, whole, percent) {
 /**
  * `part` as a percentage of `whole`, with two decimals rounded up, so a share
  * just over a limit such as 40% never shows as "40.00%".
- * `part` must not be negative and `whole` must be positive.
+ * A negative `part` keeps its sign in front and its size is rounded up. `whole` must be positive.
  * @param {Decimal} part
  * @param {Decimal} whole
  * @returns {string} for example "46.00%"
@@ -71,7 +71,8 @@ export function formatPercent(part, whole) {
   const scale = Math.max(part.scale, whole.scale);
   const partUnits = unitsAt(part, scale);
   const wholeUnits = unitsAt(whole, scale);
-  const basisPoints = (partUnits * 10000n + wholeUnits - 1n) / wholeUnits;
+  const size = partUnits < 0n ? -partUnits : partUnits;
+  const basisPoints = (size * 10000n + wholeUnits - 1n) / wholeUnits;
   const hundredths = String(basisPoints % 100n).padStart(2, "0");
-  return `${basisPoints / 100n}.${hundredths}%`;
+  return `${partUnits < 0n ? "-" : ""}${basisPoints / 100n}.${hundredths}%`;
 }
