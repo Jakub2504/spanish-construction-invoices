@@ -37,6 +37,15 @@ describe("line claims", () => {
     );
   });
 
+  test("take VAT written only as a percent of exactly 10% as the reduced rate", () => {
+    /** @param {string} percent */
+    const vat = (percent) => [{ cat: "VAT", key: "standard", percent }];
+    assert.deepEqual(
+      ["10%", "10.0%", "21%", "4%"].map((percent) => hasReducedVat(line("1.00", vat(percent)))),
+      [true, true, false, false],
+    );
+  });
+
   test("anyLine tells whether any line passes the test, which also gets the line's position", () => {
     const invoice = { lines: [line("1.00", general()), line("1.00", reverseCharge())] };
     assert.equal(anyLine(invoice, hasReverseCharge), true);

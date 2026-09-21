@@ -11,7 +11,7 @@ import { parseDecimal, sumDecimals } from "./money.mjs";
 /**
  * @typedef {{ status: "known", base: Decimal, materialsCost: Decimal, paths: string[] }} ShareKnown
  * @typedef {{ status: "unknown", why: "missing-cost", paths: string[], base: Decimal, invoicedMaterials: Decimal }} ShareWithoutCost
- * @typedef {{ status: "unknown", why: "adjustments" | "unlabelled" | "unreadable-total" | "no-base", paths: string[] }} ShareUnreadable
+ * @typedef {{ status: "unknown", why: "prices-include-tax" | "adjustments" | "unlabelled" | "unreadable-total" | "no-base", paths: string[] }} ShareUnreadable
  * @typedef {ShareKnown | ShareWithoutCost | ShareUnreadable} Share
  */
 
@@ -26,12 +26,17 @@ function costPaths(entries) {
 /**
  * The base and the materials cost of the construction operation (`main`), or why they cannot be known.
  * `paths` points at the facts behind the answer: where the materials cost is declared when it is
- * known, and what stops the calculation when it is not.
+ * known, and what stops the calculation when it is not. When prices include VAT, GOBL keeps the
+ * line totals with the tax in them and takes it off only the invoice total (core v0.505.0), so
+ * the line totals are not the base.
  * @param {InvoiceView} invoice
  * @param {Facts} facts
  * @returns {Share}
  */
 export function materialsShare(invoice, facts) {
+  if (invoice.tax?.prices_include) {
+    return { status: "unknown", why: "prices-include-tax", paths: ["$.tax.prices_include"] };
+  }
   const adjustments = [];
   if ((invoice.discounts ?? []).length > 0) {
     adjustments.push("$.discounts");

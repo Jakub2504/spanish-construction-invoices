@@ -47,7 +47,8 @@ function taxesProblem(owner, path) {
  * what the checker walks through: the objects and lists it opens, and the note text it reads.
  * Values it only compares, such as a tax rate or a meta value, can be anything. GOBL always
  * builds this shape, so the rules do not guard every step, and the command turns away a
- * document without it.
+ * document without it. GOBL always adds `totals` when it builds an invoice, so a document
+ * without them has not been built, and its line totals cannot be trusted.
  * @param {unknown} document
  * @returns {string | null} for example "$.lines[0].item should be an object"
  */
@@ -57,7 +58,11 @@ export function shapeProblem(document) {
     return topProblem;
   }
   const invoice = /** @type {any} */ (document);
+  if (invoice.totals === undefined) {
+    return "$.totals is missing (build the invoice with GOBL first)";
+  }
   return (
+    notAnObject(invoice.totals, "$.totals") ??
     (invoice.meta === undefined ? null : notAnObject(invoice.meta, "$.meta")) ??
     listProblem(
       invoice.lines,

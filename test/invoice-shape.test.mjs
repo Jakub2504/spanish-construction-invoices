@@ -4,6 +4,14 @@ import { describe, test } from "node:test";
 import { shapeProblem } from "../src/invoice-shape.mjs";
 import { general, line, renovationInvoice, subcontractInvoice } from "../test-helpers/invoice.mjs";
 
+/**
+ * @param {object} invoice
+ * @returns {object} the invoice with the totals GOBL adds when it builds one
+ */
+function built(invoice) {
+  return { ...invoice, totals: {} };
+}
+
 describe("shapeProblem", () => {
   test("finds nothing wrong in an invoice with the parts the checker reads", () => {
     const invoices = [
@@ -15,16 +23,23 @@ describe("shapeProblem", () => {
         charges: [{}],
       }),
       { type: 5, meta: { "construction-work": 5 }, lines: [{ item: {}, total: 5 }] },
-    ];
+    ].map(built);
     for (const invoice of invoices) {
       assert.equal(shapeProblem(invoice), null, JSON.stringify(invoice));
     }
   });
 
+  test("turns away an invoice that GOBL has not built, which has no totals", () => {
+    assert.equal(
+      shapeProblem(renovationInvoice()),
+      "$.totals is missing (build the invoice with GOBL first)",
+    );
+    assert.equal(shapeProblem({ totals: [] }), "$.totals should be an object");
+  });
+
   test("names the first part that does not have the shape of a built GOBL invoice", () => {
-    /** @type {[unknown, string][]} */
+    /** @type {[object, string][]} */
     const cases = [
-      [[], "$ should be an object"],
       [{ meta: null }, "$.meta should be an object"],
       [{ meta: ["renovation"] }, "$.meta should be an object"],
       [{ lines: {} }, "$.lines should be a list"],
@@ -39,8 +54,9 @@ describe("shapeProblem", () => {
       [{ notes: {} }, "$.notes should be a list"],
       [{ notes: [{}] }, "$.notes[0].text should be text"],
     ];
+    assert.equal(shapeProblem([]), "$ should be an object");
     for (const [invoice, problem] of cases) {
-      assert.equal(shapeProblem(invoice), problem, JSON.stringify(invoice));
+      assert.equal(shapeProblem(built(invoice)), problem, JSON.stringify(invoice));
     }
   });
 });

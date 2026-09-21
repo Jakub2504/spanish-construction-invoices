@@ -1,4 +1,5 @@
 // @ts-check
+import { parseDecimal } from "./money.mjs";
 
 /**
  * @typedef {import("./facts.mjs").Facts} Facts
@@ -17,11 +18,25 @@ function hasVat(line, test) {
 }
 
 /**
+ * @param {string | undefined} percent such as "10%" or "10.0%"
+ * @returns {boolean} whether it is exactly 10%
+ */
+function isTenPercent(percent) {
+  const value = parseDecimal(percent?.replace(/%$/, ""));
+  return value !== null && value.units === 10n * 10n ** BigInt(value.scale);
+}
+
+/**
+ * Whether the line carries VAT at the reduced rate: the `reduced` rate, or exactly 10% written
+ * without a rate, which GOBL builds as it is (checked with core v0.505.0 on 21 Sep 2026).
  * @param {LineView} line
- * @returns {boolean} whether the line carries VAT at the reduced rate
+ * @returns {boolean}
  */
 export function hasReducedVat(line) {
-  return hasVat(line, (tax) => tax.rate === "reduced");
+  return hasVat(
+    line,
+    (tax) => tax.rate === "reduced" || (tax.rate === undefined && isTenPercent(tax.percent)),
+  );
 }
 
 /**

@@ -90,6 +90,15 @@ describe("materialsShare", () => {
     });
   });
 
+  test("cannot judge when the prices include VAT, because then the line totals are not the base", () => {
+    const invoice = renovationInvoice({ tax: { prices_include: "VAT" } });
+    assert.deepEqual(materialsShare(invoice, readFacts(invoice, DEFINITIONS)), {
+      status: "unknown",
+      why: "prices-include-tax",
+      paths: ["$.tax.prices_include"],
+    });
+  });
+
   test("cannot judge an unreadable total or an operation without a positive base", () => {
     const unreadable = renovationInvoice({
       lines: [line("n/a", reduced(), { "construction-cost": "labour" })],

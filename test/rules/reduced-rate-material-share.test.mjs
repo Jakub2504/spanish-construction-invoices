@@ -106,6 +106,26 @@ describe("reduced-rate-material-share", () => {
     );
   });
 
+  test("cannot judge an invoice whose prices include VAT", () => {
+    assert.deepEqual(
+      run(renovationInvoice({ tax: { prices_include: "VAT" } })).map(
+        ({ severity, paths, message }) => ({
+          severity,
+          paths,
+          message,
+        }),
+      ),
+      [
+        {
+          severity: "unknown",
+          paths: ["$.tax.prices_include"],
+          message:
+            "The prices include VAT, so the line totals are not the taxable base and the 40% limit cannot be checked.",
+        },
+      ],
+    );
+  });
+
   test("does not run without a renovation at the reduced rate, or on credit and debit notes", () => {
     const tooMuchMaterial = halfMaterials({
       "construction-cost": "materials",

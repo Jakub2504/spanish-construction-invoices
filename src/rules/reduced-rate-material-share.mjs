@@ -18,6 +18,8 @@ const INFO = {
 };
 
 const CANNOT_CHECK = {
+  "prices-include-tax":
+    "The prices include VAT, so the line totals are not the taxable base and the 40% limit cannot be checked.",
   adjustments:
     "The invoice has invoice-level discounts or charges. They cannot be split between labour and materials, so the 40% limit cannot be checked.",
   unlabelled:
