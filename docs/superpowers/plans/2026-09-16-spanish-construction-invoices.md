@@ -4743,6 +4743,8 @@ Follow "Quality checkpoints" for Tasks 11 to 14. Also read the seven `notes.md` 
 
 ### Task 15: README, licence, and bringing the spec up to date
 
+> **Changed while executing (21 Sep 2026).** Jakub asked to shorten what was left, so this task was trimmed. `LICENSE` is the file `@invopop/gobl` ships: the Apache 2.0 text with its appendix, 11,357 bytes, one byte shorter than the apache.org file measured on 16 Sep 2026. It was copied from `node_modules`, so nothing had to be downloaded. The README drops the bullet that said `correct` drops `meta` (it keeps it, see Task 14), links every legal citation and the AEAT FAQ, and replaces the link to the spec with a short section on how the facts could live inside GOBL. That section comes from the spec's own sketch, checked against GOBL v0.505.0: `bill.Tax.Ext` applies to the invoice as a whole, `org.Item.Ext` exists, and the `rules` package has no warnings. `docs/superpowers/` will not be in the published tree (it stays in the history), so step 8 was skipped, and the humanizer pass also did the work of step 4. Step 7 checked 17 links: every page answers, every BOE anchor opens its article, and every relative link has its file. Step 6 waits for Jakub's answer on the AI sentence, without stopping Task 16.
+
 **Files:**
 - Create: `LICENSE`, `README.md`
 - Modify: `cases/*/notes.md` (voice pass), `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`
