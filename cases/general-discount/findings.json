@@ -1,0 +1,4 @@
+{
+  "notice": true,
+  "findings": [{ "code": "SCI-DISCOUNT-01", "severity": "warn", "paths": ["$.discounts[0]"] }]
+}

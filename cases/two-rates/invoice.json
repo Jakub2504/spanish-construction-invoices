@@ -1,0 +1,41 @@
+{
+  "$schema": "https://gobl.org/draft-0/bill/invoice",
+  "$addons": ["es-verifactu-v1"],
+  "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c03",
+  "currency": "EUR",
+  "issue_date": "2026-09-01",
+  "series": "OBRA-2026",
+  "code": "0016",
+  "supplier": { "name": "Reformas Ejemplo SL", "tax_id": { "country": "ES", "code": "B98602642" } },
+  "customer": {
+    "name": "Cliente Particular Ejemplo",
+    "tax_id": { "country": "ES", "code": "54387763P" }
+  },
+  "meta": {
+    "construction-work": "renovation",
+    "customer-kind": "private-individual",
+    "dwelling-use": "private",
+    "dwelling-finished": "2004-05-01",
+    "works-started": "2026-06-01"
+  },
+  "lines": [
+    {
+      "quantity": "1",
+      "item": {
+        "name": "Mano de obra: cambio de bañera por plato de ducha",
+        "price": "1000.00",
+        "meta": { "construction-cost": "labour" }
+      },
+      "taxes": [{ "cat": "VAT", "rate": "reduced" }]
+    },
+    {
+      "quantity": "1",
+      "item": {
+        "name": "Lavadora",
+        "price": "500.00",
+        "meta": { "construction-operation": "appliance-sale" }
+      },
+      "taxes": [{ "cat": "VAT", "rate": "general" }]
+    }
+  ]
+}

@@ -4096,6 +4096,8 @@ git commit -m "feat: build case folders, including corrections, with any engine"
 
 ### Task 14: The seven cases
 
+> **Changed while executing (21 Sep 2026).** Every number of step 11 and every finding of step 13 came out as planned, and 12 mutations of the checker and of the case files each broke the test they should. The notes of step 14 changed where the plan's text did not match what was checked that day, so the `notes.md` files in `cases/` are the reference and the blocks below are the first draft. `correct` keeps the invoice's `meta`, and neither `correct` nor `build` gives the new document a uuid (the draft said `meta` was dropped and the uuid was random). A VeriFactu record has no lines: gobl.verifactu writes one tax entry per rate from `totals.taxes`, and none of its 26 source files reads `meta` (last commit 9 Sep 2026), so `renovation-10` says that instead of "two lines at 10%". The checklist is not the last section of the post-mortem. The subcontract note no longer says "I did not find it" about a search Jakub did not make himself. Every legal citation links to its article, as Jakub asked on 16 Sep 2026. The corrective and credit-note cases also cite RD 1619/2012, art. 15.2, which makes a corrective invoice compulsory when the VAT charged was wrong or the base changes (checked in the BOE, version in force since 1 Jan 2018; `#a15` opens "Artículo 15."), because a section called "The law" cited only the AEAT's FAQ. The FAQ link was checked too: its PDF was last modified on 10 Dec 2025, so version 1.3 is still the current one. In `two-rates`, "When I added one rate per line" became "When I added a rate column to the lines": the post-mortem says the columns existed but the code never used them. On 21 Sep 2026 Jakub asked to shorten what was left and to decide such things without him, so that version stays. For the same reason, checkpoint 3 ran `npm run verify` (108 tests on Node 22 and 24) and left its review and `simplify` pass to the final review of Task 16, which covers all the code. Step 11 ran the same expressions from a script file instead of `node -e`.
+
 **Files:**
 - Create, for each case: `cases/<case>/invoice.json`, `cases/<case>/findings.json`, `cases/<case>/notes.md`
 - Create: `cases/corrective-rate-fix/correction.json`, `cases/credit-note/correction.json`
@@ -4108,7 +4110,7 @@ git commit -m "feat: build case folders, including corrections, with any engine"
 
 All parties use the sample tax IDs from GOBL's own examples and tests; every name is invented.
 
-- [ ] **Step 1: Write the failing test `test/cases.test.mjs`**
+- [x] **Step 1: Write the failing test `test/cases.test.mjs`**
 
 ```js
 // @ts-check
@@ -4172,12 +4174,12 @@ describe("the case pack", () => {
 });
 ```
 
-- [ ] **Step 2: Run the test and watch it fail**
+- [x] **Step 2: Run the test and watch it fail**
 
 Run: `npm test`
 Expected: FAIL, `ENOENT` for the `cases` folder.
 
-- [ ] **Step 3: Create `cases/renovation-10/invoice.json`**
+- [x] **Step 3: Create `cases/renovation-10/invoice.json`**
 
 ```json
 {
@@ -4220,7 +4222,7 @@ Expected: FAIL, `ENOENT` for the `cases` folder.
 }
 ```
 
-- [ ] **Step 4: Create `cases/materials-over-40/invoice.json`**
+- [x] **Step 4: Create `cases/materials-over-40/invoice.json`**
 
 ```json
 {
@@ -4263,7 +4265,7 @@ Expected: FAIL, `ENOENT` for the `cases` folder.
 }
 ```
 
-- [ ] **Step 5: Create `cases/two-rates/invoice.json`**
+- [x] **Step 5: Create `cases/two-rates/invoice.json`**
 
 ```json
 {
@@ -4306,7 +4308,7 @@ Expected: FAIL, `ENOENT` for the `cases` folder.
 }
 ```
 
-- [ ] **Step 6: Create `cases/subcontract-reverse-charge/invoice.json`**
+- [x] **Step 6: Create `cases/subcontract-reverse-charge/invoice.json`**
 
 ```json
 {
@@ -4338,7 +4340,7 @@ Expected: FAIL, `ENOENT` for the `cases` folder.
 }
 ```
 
-- [ ] **Step 7: Create `cases/corrective-rate-fix/invoice.json` and `correction.json`**
+- [x] **Step 7: Create `cases/corrective-rate-fix/invoice.json` and `correction.json`**
 
 `invoice.json` (the invoice that went out at 10% by mistake):
 ```json
@@ -4426,7 +4428,7 @@ Expected: FAIL, `ENOENT` for the `cases` folder.
 }
 ```
 
-- [ ] **Step 8: Create `cases/credit-note/invoice.json` and `correction.json`**
+- [x] **Step 8: Create `cases/credit-note/invoice.json` and `correction.json`**
 
 `invoice.json`:
 ```json
@@ -4504,7 +4506,7 @@ Expected: FAIL, `ENOENT` for the `cases` folder.
 }
 ```
 
-- [ ] **Step 9: Create `cases/general-discount/invoice.json`**
+- [x] **Step 9: Create `cases/general-discount/invoice.json`**
 
 ```json
 {
@@ -4528,7 +4530,7 @@ Expected: FAIL, `ENOENT` for the `cases` folder.
 }
 ```
 
-- [ ] **Step 10: Build the cases with the real engine**
+- [x] **Step 10: Build the cases with the real engine**
 
 Run: `npm run build:cases`
 Expected:
@@ -4544,7 +4546,7 @@ Building the cases with the GOBL cli (core v0.505.0).
 ```
 and `cases/manifest.json` containing `{ "engine": "cli", "gobl": "v0.505.0" }`. If a case fails, read GOBL's message: it names the field. Fix the case, not the builder.
 
-- [ ] **Step 11: Check the numbers GOBL produced**
+- [x] **Step 11: Check the numbers GOBL produced**
 
 Run:
 ```bash
@@ -4565,7 +4567,7 @@ node -e "import('./src/engine.mjs').then(async (m) => { const fs = await import(
 ```
 Expected: `1995.00`. If any number differs, stop: the notes below would be wrong.
 
-- [ ] **Step 12: Prove that building is reproducible**
+- [x] **Step 12: Prove that building is reproducible**
 
 Run:
 ```bash
@@ -4575,7 +4577,7 @@ git diff --exit-code -- cases
 ```
 Expected: the build output again, then no diff and exit code 0. A diff means something in the output is not fixed (a uuid, a date or a code): fix the case and repeat.
 
-- [ ] **Step 13: Create the seven `findings.json` files**
+- [x] **Step 13: Create the seven `findings.json` files**
 
 `cases/renovation-10/findings.json`, `cases/two-rates/findings.json`, `cases/corrective-rate-fix/findings.json` and `cases/credit-note/findings.json`:
 ```json
@@ -4608,7 +4610,7 @@ Expected: the build output again, then no diff and exit code 0. A diff means som
 }
 ```
 
-- [ ] **Step 14: Create the seven `notes.md` files**
+- [x] **Step 14: Create the seven `notes.md` files**
 
 Each note says only what is verified or what Jakub's post-mortem says. The section about his own module appears only where the post-mortem supports it. Task 15 passes these notes through the `humanizer` skill together with the README.
 
@@ -4711,29 +4713,29 @@ Maintenance work for a business: 10,000.00 at 21%, with a 5% discount agreed on 
 **The checker says** `SCI-DISCOUNT-01`, a warning. This invoice declares no construction facts, so the checker also says it only ran the checks that need none.
 ```
 
-- [ ] **Step 15: Run the tests and watch them pass**
+- [x] **Step 15: Run the tests and watch them pass**
 
 Run: `npm test`
 Expected: PASS, `# tests 108`, `# fail 0`.
 
-- [ ] **Step 16: Use the command on a case, as a reader of the README would**
+- [x] **Step 16: Use the command on a case, as a reader of the README would**
 
 Run: `npm run check -- cases/materials-over-40/built.json`
 Expected: exit code 1 and a report that shows `warn`, `SCI-REDUCED-RATE-01`, the 46.00% message, the path and the law. Read it as someone who has never seen the code. If anything is unclear, fix the wording in the rule and its test.
 
-- [ ] **Step 17: Run the fast gates**
+- [x] **Step 17: Run the fast gates**
 
 Run: `npm run format`, then `npm run lint`, then `npm run typecheck`.
 Expected: no errors. `format` may rewrap the case JSON files; rebuild with `npm run build:cases` afterwards and confirm `git diff --exit-code -- cases/*/built.json` is still clean.
 
-- [ ] **Step 18: Commit**
+- [x] **Step 18: Commit**
 
 ```bash
 git add cases test/cases.test.mjs
 git commit -m "feat: add the seven construction cases, built with GOBL core v0.505.0" -m "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ```
 
-- [ ] **Step 19: Quality checkpoint 3**
+- [x] **Step 19: Quality checkpoint 3**
 
 Follow "Quality checkpoints" for Tasks 11 to 14. Also read the seven `notes.md` files one after another: each should say something the others do not, and none should claim more than the case shows.
 

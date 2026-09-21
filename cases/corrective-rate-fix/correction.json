@@ -1,0 +1,40 @@
+{
+  "options": {
+    "type": "corrective",
+    "copy_tax": true,
+    "issue_date": "2026-09-16",
+    "series": "OBRA-2026-R",
+    "reason": "El tipo de IVA aplicado (10 %) no correspondía: el coste de los materiales supera el 40 % de la base."
+  },
+  "document": {
+    "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c06",
+    "code": "0001",
+    "meta": {
+      "construction-work": "renovation",
+      "customer-kind": "private-individual",
+      "dwelling-use": "private",
+      "dwelling-finished": "2004-05-01",
+      "works-started": "2026-06-01"
+    },
+    "lines": [
+      {
+        "quantity": "1",
+        "item": {
+          "name": "Mano de obra: reforma de cocina",
+          "price": "5000.00",
+          "meta": { "construction-cost": "labour" }
+        },
+        "taxes": [{ "cat": "VAT", "rate": "general" }]
+      },
+      {
+        "quantity": "1",
+        "item": {
+          "name": "Materiales: muebles de cocina y encimera",
+          "price": "5000.00",
+          "meta": { "construction-cost": "materials", "materials-cost": "4600.00" }
+        },
+        "taxes": [{ "cat": "VAT", "rate": "general" }]
+      }
+    ]
+  }
+}

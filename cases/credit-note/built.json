@@ -1,0 +1,105 @@
+{
+  "$schema": "https://gobl.org/draft-0/bill/invoice",
+  "$regime": "ES",
+  "$addons": [
+    "es-verifactu-v1"
+  ],
+  "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c08",
+  "type": "credit-note",
+  "series": "OBRA-2026-A",
+  "code": "0001",
+  "issue_date": "2026-09-20",
+  "currency": "EUR",
+  "preceding": [
+    {
+      "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c07",
+      "type": "standard",
+      "issue_date": "2026-09-01",
+      "series": "OBRA-2026",
+      "code": "0018",
+      "reason": "Trabajos de pintura no ejecutados."
+    }
+  ],
+  "tax": {
+    "ext": {
+      "es-verifactu-correction-type": "I",
+      "es-verifactu-doc-type": "R1"
+    }
+  },
+  "supplier": {
+    "name": "Reformas Ejemplo SL",
+    "tax_id": {
+      "country": "ES",
+      "code": "B98602642"
+    }
+  },
+  "customer": {
+    "name": "Cliente Particular Ejemplo",
+    "tax_id": {
+      "country": "ES",
+      "code": "54387763P"
+    }
+  },
+  "lines": [
+    {
+      "i": 1,
+      "quantity": "1",
+      "item": {
+        "name": "Mano de obra: pintura no ejecutada",
+        "price": "800.00",
+        "meta": {
+          "construction-cost": "labour"
+        }
+      },
+      "sum": "800.00",
+      "taxes": [
+        {
+          "cat": "VAT",
+          "key": "standard",
+          "rate": "reduced",
+          "percent": "10.0%",
+          "ext": {
+            "es-verifactu-op-class": "S1",
+            "es-verifactu-regime": "01"
+          }
+        }
+      ],
+      "total": "800.00"
+    }
+  ],
+  "totals": {
+    "sum": "800.00",
+    "total": "800.00",
+    "taxes": {
+      "categories": [
+        {
+          "code": "VAT",
+          "rates": [
+            {
+              "key": "standard",
+              "ext": {
+                "es-verifactu-op-class": "S1",
+                "es-verifactu-regime": "01"
+              },
+              "base": "800.00",
+              "percent": "10.0%",
+              "amount": "80.00"
+            }
+          ],
+          "amount": "80.00"
+        }
+      ],
+      "sum": "80.00"
+    },
+    "tax": "80.00",
+    "total_with_tax": "880.00",
+    "payable": "880.00"
+  },
+  "meta": {
+    "construction-work": "renovation",
+    "customer-kind": "private-individual",
+    "dwelling-finished": "2004-05-01",
+    "dwelling-use": "private",
+    "works-started": "2026-06-01"
+  }
+}

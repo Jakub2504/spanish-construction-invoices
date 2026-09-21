@@ -1,0 +1,129 @@
+{
+  "$schema": "https://gobl.org/draft-0/bill/invoice",
+  "$regime": "ES",
+  "$addons": [
+    "es-verifactu-v1"
+  ],
+  "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c03",
+  "type": "standard",
+  "series": "OBRA-2026",
+  "code": "0016",
+  "issue_date": "2026-09-01",
+  "currency": "EUR",
+  "tax": {
+    "ext": {
+      "es-verifactu-doc-type": "F1"
+    }
+  },
+  "supplier": {
+    "name": "Reformas Ejemplo SL",
+    "tax_id": {
+      "country": "ES",
+      "code": "B98602642"
+    }
+  },
+  "customer": {
+    "name": "Cliente Particular Ejemplo",
+    "tax_id": {
+      "country": "ES",
+      "code": "54387763P"
+    }
+  },
+  "lines": [
+    {
+      "i": 1,
+      "quantity": "1",
+      "item": {
+        "name": "Mano de obra: cambio de bañera por plato de ducha",
+        "price": "1000.00",
+        "meta": {
+          "construction-cost": "labour"
+        }
+      },
+      "sum": "1000.00",
+      "taxes": [
+        {
+          "cat": "VAT",
+          "key": "standard",
+          "rate": "reduced",
+          "percent": "10.0%",
+          "ext": {
+            "es-verifactu-op-class": "S1",
+            "es-verifactu-regime": "01"
+          }
+        }
+      ],
+      "total": "1000.00"
+    },
+    {
+      "i": 2,
+      "quantity": "1",
+      "item": {
+        "name": "Lavadora",
+        "price": "500.00",
+        "meta": {
+          "construction-operation": "appliance-sale"
+        }
+      },
+      "sum": "500.00",
+      "taxes": [
+        {
+          "cat": "VAT",
+          "key": "standard",
+          "rate": "general",
+          "percent": "21.0%",
+          "ext": {
+            "es-verifactu-op-class": "S1",
+            "es-verifactu-regime": "01"
+          }
+        }
+      ],
+      "total": "500.00"
+    }
+  ],
+  "totals": {
+    "sum": "1500.00",
+    "total": "1500.00",
+    "taxes": {
+      "categories": [
+        {
+          "code": "VAT",
+          "rates": [
+            {
+              "key": "standard",
+              "ext": {
+                "es-verifactu-op-class": "S1",
+                "es-verifactu-regime": "01"
+              },
+              "base": "1000.00",
+              "percent": "10.0%",
+              "amount": "100.00"
+            },
+            {
+              "key": "standard",
+              "ext": {
+                "es-verifactu-op-class": "S1",
+                "es-verifactu-regime": "01"
+              },
+              "base": "500.00",
+              "percent": "21.0%",
+              "amount": "105.00"
+            }
+          ],
+          "amount": "205.00"
+        }
+      ],
+      "sum": "205.00"
+    },
+    "tax": "205.00",
+    "total_with_tax": "1705.00",
+    "payable": "1705.00"
+  },
+  "meta": {
+    "construction-work": "renovation",
+    "customer-kind": "private-individual",
+    "dwelling-finished": "2004-05-01",
+    "dwelling-use": "private",
+    "works-started": "2026-06-01"
+  }
+}

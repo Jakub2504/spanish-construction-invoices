@@ -1,0 +1,30 @@
+{
+  "options": {
+    "type": "credit-note",
+    "issue_date": "2026-09-20",
+    "series": "OBRA-2026-A",
+    "reason": "Trabajos de pintura no ejecutados."
+  },
+  "document": {
+    "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c08",
+    "code": "0001",
+    "meta": {
+      "construction-work": "renovation",
+      "customer-kind": "private-individual",
+      "dwelling-use": "private",
+      "dwelling-finished": "2004-05-01",
+      "works-started": "2026-06-01"
+    },
+    "lines": [
+      {
+        "quantity": "1",
+        "item": {
+          "name": "Mano de obra: pintura no ejecutada",
+          "price": "800.00",
+          "meta": { "construction-cost": "labour" }
+        },
+        "taxes": [{ "cat": "VAT", "rate": "reduced" }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://gobl.org/draft-0/bill/invoice",
+  "$addons": ["es-verifactu-v1"],
+  "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c04",
+  "currency": "EUR",
+  "issue_date": "2026-09-01",
+  "series": "ESTR-2026",
+  "code": "0021",
+  "supplier": {
+    "name": "Estructuras Ejemplo SL",
+    "tax_id": { "country": "ES", "code": "B98602642" }
+  },
+  "customer": {
+    "name": "Constructora Ejemplo SA",
+    "tax_id": { "country": "ES", "code": "A58818501" }
+  },
+  "meta": {
+    "construction-work": "construction",
+    "customer-kind": "business",
+    "customer-role": "main-contractor"
+  },
+  "lines": [
+    {
+      "quantity": "1",
+      "item": {
+        "name": "Estructura de hormigón, fase 2 del edificio de viviendas",
+        "price": "18000.00",
+        "meta": { "construction-cost": "labour" }
+      },
+      "taxes": [{ "cat": "VAT", "key": "reverse-charge" }]
+    }
+  ]
+}

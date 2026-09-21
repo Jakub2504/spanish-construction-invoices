@@ -1,0 +1,89 @@
+{
+  "$schema": "https://gobl.org/draft-0/bill/invoice",
+  "$regime": "ES",
+  "$addons": [
+    "es-verifactu-v1"
+  ],
+  "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c04",
+  "type": "standard",
+  "series": "ESTR-2026",
+  "code": "0021",
+  "issue_date": "2026-09-01",
+  "currency": "EUR",
+  "tax": {
+    "ext": {
+      "es-verifactu-doc-type": "F1"
+    }
+  },
+  "supplier": {
+    "name": "Estructuras Ejemplo SL",
+    "tax_id": {
+      "country": "ES",
+      "code": "B98602642"
+    }
+  },
+  "customer": {
+    "name": "Constructora Ejemplo SA",
+    "tax_id": {
+      "country": "ES",
+      "code": "A58818501"
+    }
+  },
+  "lines": [
+    {
+      "i": 1,
+      "quantity": "1",
+      "item": {
+        "name": "Estructura de hormigón, fase 2 del edificio de viviendas",
+        "price": "18000.00",
+        "meta": {
+          "construction-cost": "labour"
+        }
+      },
+      "sum": "18000.00",
+      "taxes": [
+        {
+          "cat": "VAT",
+          "key": "reverse-charge",
+          "ext": {
+            "es-verifactu-op-class": "S2",
+            "es-verifactu-regime": "01"
+          }
+        }
+      ],
+      "total": "18000.00"
+    }
+  ],
+  "totals": {
+    "sum": "18000.00",
+    "total": "18000.00",
+    "taxes": {
+      "categories": [
+        {
+          "code": "VAT",
+          "rates": [
+            {
+              "key": "reverse-charge",
+              "ext": {
+                "es-verifactu-op-class": "S2",
+                "es-verifactu-regime": "01"
+              },
+              "base": "18000.00",
+              "amount": "0.00"
+            }
+          ],
+          "amount": "0.00"
+        }
+      ],
+      "sum": "0.00"
+    },
+    "tax": "0.00",
+    "total_with_tax": "18000.00",
+    "payable": "18000.00"
+  },
+  "meta": {
+    "construction-work": "construction",
+    "customer-kind": "business",
+    "customer-role": "main-contractor"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "notice": false,
+  "findings": [
+    {
+      "code": "SCI-REDUCED-RATE-01",
+      "severity": "warn",
+      "paths": ["$.lines[1].item.meta.materials-cost"]
+    }
+  ]
+}

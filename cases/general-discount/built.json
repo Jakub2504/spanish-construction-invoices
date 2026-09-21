@@ -1,0 +1,93 @@
+{
+  "$schema": "https://gobl.org/draft-0/bill/invoice",
+  "$regime": "ES",
+  "$addons": [
+    "es-verifactu-v1"
+  ],
+  "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c09",
+  "type": "standard",
+  "series": "MANT-2026",
+  "code": "0031",
+  "issue_date": "2026-09-01",
+  "currency": "EUR",
+  "tax": {
+    "ext": {
+      "es-verifactu-doc-type": "F1"
+    }
+  },
+  "supplier": {
+    "name": "Reformas Ejemplo SL",
+    "tax_id": {
+      "country": "ES",
+      "code": "B98602642"
+    }
+  },
+  "customer": {
+    "name": "Oficinas Ejemplo SA",
+    "tax_id": {
+      "country": "ES",
+      "code": "A58818501"
+    }
+  },
+  "lines": [
+    {
+      "i": 1,
+      "quantity": "1",
+      "item": {
+        "name": "Mantenimiento de instalaciones (septiembre)",
+        "price": "10000.00"
+      },
+      "sum": "10000.00",
+      "taxes": [
+        {
+          "cat": "VAT",
+          "key": "standard",
+          "rate": "general",
+          "percent": "21.0%",
+          "ext": {
+            "es-verifactu-op-class": "S1",
+            "es-verifactu-regime": "01"
+          }
+        }
+      ],
+      "total": "10000.00"
+    }
+  ],
+  "discounts": [
+    {
+      "i": 1,
+      "reason": "Descuento comercial pactado",
+      "percent": "5%",
+      "amount": "500.00"
+    }
+  ],
+  "totals": {
+    "sum": "10000.00",
+    "discount": "500.00",
+    "total": "9500.00",
+    "taxes": {
+      "categories": [
+        {
+          "code": "VAT",
+          "rates": [
+            {
+              "key": "standard",
+              "ext": {
+                "es-verifactu-op-class": "S1",
+                "es-verifactu-regime": "01"
+              },
+              "base": "10000.00",
+              "percent": "21.0%",
+              "amount": "2100.00"
+            }
+          ],
+          "amount": "2100.00"
+        }
+      ],
+      "sum": "2100.00"
+    },
+    "tax": "2100.00",
+    "total_with_tax": "11600.00",
+    "payable": "11600.00"
+  }
+}

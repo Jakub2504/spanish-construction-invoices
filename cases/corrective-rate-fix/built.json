@@ -1,0 +1,152 @@
+{
+  "$schema": "https://gobl.org/draft-0/bill/invoice",
+  "$regime": "ES",
+  "$addons": [
+    "es-verifactu-v1"
+  ],
+  "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c06",
+  "type": "corrective",
+  "series": "OBRA-2026-R",
+  "code": "0001",
+  "issue_date": "2026-09-16",
+  "currency": "EUR",
+  "preceding": [
+    {
+      "uuid": "8d1b2c3a-4e5f-4a6b-8c7d-9e0f1a2b3c05",
+      "type": "standard",
+      "issue_date": "2026-09-01",
+      "series": "OBRA-2026",
+      "code": "0017",
+      "reason": "El tipo de IVA aplicado (10 %) no correspondía: el coste de los materiales supera el 40 % de la base.",
+      "tax": {
+        "categories": [
+          {
+            "code": "VAT",
+            "rates": [
+              {
+                "key": "standard",
+                "ext": {
+                  "es-verifactu-op-class": "S1",
+                  "es-verifactu-regime": "01"
+                },
+                "base": "10000.00",
+                "percent": "10.0%",
+                "amount": "1000.00"
+              }
+            ],
+            "amount": "1000.00"
+          }
+        ],
+        "sum": "1000.00"
+      }
+    }
+  ],
+  "tax": {
+    "ext": {
+      "es-verifactu-correction-type": "S",
+      "es-verifactu-doc-type": "R1"
+    }
+  },
+  "supplier": {
+    "name": "Reformas Ejemplo SL",
+    "tax_id": {
+      "country": "ES",
+      "code": "B98602642"
+    }
+  },
+  "customer": {
+    "name": "Cliente Particular Ejemplo",
+    "tax_id": {
+      "country": "ES",
+      "code": "54387763P"
+    }
+  },
+  "lines": [
+    {
+      "i": 1,
+      "quantity": "1",
+      "item": {
+        "name": "Mano de obra: reforma de cocina",
+        "price": "5000.00",
+        "meta": {
+          "construction-cost": "labour"
+        }
+      },
+      "sum": "5000.00",
+      "taxes": [
+        {
+          "cat": "VAT",
+          "key": "standard",
+          "rate": "general",
+          "percent": "21.0%",
+          "ext": {
+            "es-verifactu-op-class": "S1",
+            "es-verifactu-regime": "01"
+          }
+        }
+      ],
+      "total": "5000.00"
+    },
+    {
+      "i": 2,
+      "quantity": "1",
+      "item": {
+        "name": "Materiales: muebles de cocina y encimera",
+        "price": "5000.00",
+        "meta": {
+          "construction-cost": "materials",
+          "materials-cost": "4600.00"
+        }
+      },
+      "sum": "5000.00",
+      "taxes": [
+        {
+          "cat": "VAT",
+          "key": "standard",
+          "rate": "general",
+          "percent": "21.0%",
+          "ext": {
+            "es-verifactu-op-class": "S1",
+            "es-verifactu-regime": "01"
+          }
+        }
+      ],
+      "total": "5000.00"
+    }
+  ],
+  "totals": {
+    "sum": "10000.00",
+    "total": "10000.00",
+    "taxes": {
+      "categories": [
+        {
+          "code": "VAT",
+          "rates": [
+            {
+              "key": "standard",
+              "ext": {
+                "es-verifactu-op-class": "S1",
+                "es-verifactu-regime": "01"
+              },
+              "base": "10000.00",
+              "percent": "21.0%",
+              "amount": "2100.00"
+            }
+          ],
+          "amount": "2100.00"
+        }
+      ],
+      "sum": "2100.00"
+    },
+    "tax": "2100.00",
+    "total_with_tax": "12100.00",
+    "payable": "12100.00"
+  },
+  "meta": {
+    "construction-work": "renovation",
+    "customer-kind": "private-individual",
+    "dwelling-finished": "2004-05-01",
+    "dwelling-use": "private",
+    "works-started": "2026-06-01"
+  }
+}

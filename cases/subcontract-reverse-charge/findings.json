@@ -1,0 +1,4 @@
+{
+  "notice": false,
+  "findings": [{ "code": "SCI-MENTION-01", "severity": "unknown", "paths": ["$.notes"] }]
+}
