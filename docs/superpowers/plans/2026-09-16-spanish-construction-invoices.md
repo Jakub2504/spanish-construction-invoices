@@ -4750,7 +4750,7 @@ Follow "Quality checkpoints" for Tasks 11 to 14. Also read the seven `notes.md` 
 **Interfaces:**
 - Consumes: everything above. The README shows real output of the command, so Tasks 11 and 14 must be done.
 
-- [ ] **Step 1: Fetch the licence from its source**
+- [x] **Step 1: Fetch the licence from its source**
 
 Run:
 ```bash
@@ -4760,7 +4760,7 @@ wc -c LICENSE
 ```
 Expected: the text starts with `Apache License` and `Version 2.0, January 2004`, and the file has 11358 bytes (checked on 16 Sep 2026).
 
-- [ ] **Step 2: Capture the real output for the README**
+- [x] **Step 2: Capture the real output for the README**
 
 Run: `npx sci-check cases/materials-over-40/built.json`
 Expected, exactly:
@@ -4775,7 +4775,7 @@ cases/materials-over-40/built.json
 ```
 If the real output differs, paste the real output into the README, not this one.
 
-- [ ] **Step 3: Write the README draft**
+- [x] **Step 3: Write the README draft**
 
 `README.md`:
 ````markdown
@@ -4883,11 +4883,11 @@ I built this with Claude, an AI assistant. It wrote code with me and helped chec
 Apache-2.0, the same as GOBL. If you work on invoicing in Spain and something here is wrong, I would like to hear about it.
 ````
 
-- [ ] **Step 4: Tighten it with `writing-clearly-and-concisely`**
+- [x] **Step 4: Tighten it with `writing-clearly-and-concisely`**
 
 Invoke the `writing-clearly-and-concisely` skill on `README.md`. Apply what makes it shorter and clearer. Keep every number, command, key and link exactly as they are.
 
-- [ ] **Step 5: Voice pass with `humanizer`**
+- [x] **Step 5: Voice pass with `humanizer`**
 
 Invoke the `humanizer` skill on `README.md` and on the seven `cases/*/notes.md`. Jakub's rules on top of it: plain B2 English; no clever one-line hooks or closing morals; no em dashes; no lists of three used for rhythm; contractions are fine; concrete numbers stay. Apply the edits.
 
@@ -4895,7 +4895,7 @@ Invoke the `humanizer` skill on `README.md` and on the seven `cases/*/notes.md`.
 
 Stop and show Jakub two things before going on: the sentence about building this with Claude, and the paragraph about his family's company. He confirms them or rewrites them in his own words. Do not decide them for him.
 
-- [ ] **Step 7: Check every claim and link in the README**
+- [x] **Step 7: Check every claim and link in the README**
 
 Run:
 ```bash
@@ -4919,7 +4919,7 @@ for (const { title, url } of Object.values(SOURCES)) {
 ```
 Expected: four `ok` lines. The loop does not see the Código Civil link in the comment of `src/rules/reduced-rate-dwelling-age.mjs` (added in Task 6), so check it by hand: `https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763#art5` must open "Artículo 5." (the Civil Code page uses `art` in its anchors, not `a`; checked on 17 Sep 2026). Then open each relative link (`cases/*/notes.md`, `conventions/facts.json`, the spec) and confirm the file exists. Compare the numbers in the README (205.00, 105.00, v0.505.0, v0.82, 46%) with `built.json`, `cases/manifest.json` and the notes.
 
-- [ ] **Step 8: Bring the spec up to date with what was built**
+- [x] **Step 8: Bring the spec up to date with what was built**
 
 Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`:
 - In **Components**, add rows for `src/sources.mjs` (the legal sources), `src/definitions.mjs` (loads and validates `facts.json`), `src/claims.mjs` (what an invoice claims), `src/materials-share.mjs` (the materials share of the operation), `src/format.mjs` (the text report), `src/cases.mjs` (builds one case), `src/cli.mjs` (the command logic behind `bin/check.mjs`) and `src/invoice-shape.mjs` (turns away a document without the shape of a built GOBL invoice), and describe `src/engine.mjs` as refusing a CLI older than core v0.505.0.
@@ -4928,12 +4928,12 @@ Edit `docs/superpowers/specs/2026-09-16-spanish-construction-invoices-design.md`
 - In **Repository layout**, add `src/cli.mjs`, `test/` and `test-helpers/`.
 - Replace **Open questions for the plan** item 1 with: "Resolved on 16 Sep 2026: neither `gobl.verifactu` (15 source files) nor `gobl.html` (79 source files and its Spanish translations) writes the reverse-charge mention, so `legal-mention-not-in-json` stays a reminder."
 
-- [ ] **Step 9: Run every gate**
+- [x] **Step 9: Run every gate**
 
 Run: `npm run format`, then `npm run verify`.
 Expected: no lint or type errors, `pass 108` and `fail 0` on Node 22 and on Node 24.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add LICENSE README.md cases docs/superpowers/specs
