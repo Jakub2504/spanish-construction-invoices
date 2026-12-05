@@ -1,5 +1,7 @@
 # Spanish construction invoices in GOBL
 
+[![tests](https://github.com/Jakub2504/spanish-construction-invoices/actions/workflows/tests.yml/badge.svg)](https://github.com/Jakub2504/spanish-construction-invoices/actions/workflows/tests.yml)
+
 Seven invoices from the Spanish construction trade, written as [GOBL](https://gobl.org) documents, and a small checker for the facts GOBL cannot know.
 
 I started this after a post-mortem of an invoicing module I built for my family's construction company ([the article](https://jakub-wysocki-cv.netlify.app/articles/immutable-is-a-property-of-a-document.html)). Two of the bugs I found were about VAT in construction work, and I wanted to see how the same cases look in GOBL and what is still left to check.
